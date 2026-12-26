@@ -9,6 +9,7 @@ class UInputAction;
 class UInputMappingContext;
 class USpringArmComponent;
 class USportsCarMovementComponent;
+class USceneComponent;
 class UStaticMeshComponent;
 struct FInputActionValue;
 
@@ -30,6 +31,7 @@ public:
 
 	USportsCarMovementComponent* GetSportsCarMovement() const { return SportsCarMovement; }
 	const TArray<TObjectPtr<UStaticMeshComponent>>& GetWheelMeshes() const { return WheelMeshes; }
+	const TArray<TObjectPtr<USceneComponent>>& GetWheelHubs() const { return WheelHubs; }
 
 	void SetSteering(float Value);
 	void SetThrottle(float Value);
@@ -45,11 +47,16 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
 	TObjectPtr<UStaticMeshComponent> BodyMesh;
 
+	/** Bujes: suben con la suspensión y giran con la dirección. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
-	TObjectPtr<UStaticMeshComponent> GlassMesh;
+	TArray<TObjectPtr<USceneComponent>> WheelHubs;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
 	TArray<TObjectPtr<UStaticMeshComponent>> WheelMeshes;
+
+	/** Pinzas de freno: van con el buje, pero no ruedan. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
+	TArray<TObjectPtr<UStaticMeshComponent>> CaliperMeshes;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Cámara")
 	TObjectPtr<USpringArmComponent> ChaseArm;
@@ -116,6 +123,8 @@ private:
 	void OnToggleGearbox();
 	void OnToggleTraction();
 
+	void AddWheel(const TCHAR* Corner);
+	void UpdateWheels();
 	void UpdateChaseCamera(float DeltaTime);
 
 	FTransform StartTransform;

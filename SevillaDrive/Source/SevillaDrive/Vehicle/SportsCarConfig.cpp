@@ -17,16 +17,14 @@ USportsCarConfig::USportsCarConfig()
 	// Con más rigidez delantera que trasera el coche sobrevira y serpentea por encima de 150 km/h.
 	FrontAxle.CorneringStiffness = 700.0f;
 	FrontAxle.SpringRate = 550.0f;
-	FrontAxle.BrakeTorque = 4200.0f;
+	FrontAxle.BrakeTorque = 3715.0f;
 
-	RearAxle.WheelRadius = 40.0f;
-	RearAxle.WheelWidth = 36.0f;
 	RearAxle.WheelMass = 23.0f;
 	RearAxle.Grip = 1.25f;
 	RearAxle.SideSlipModifier = 0.6f;
 	RearAxle.SpringRate = 900.0f;
-	RearAxle.BrakeTorque = 2600.0f;
-	RearAxle.HandbrakeTorque = 5000.0f;
+	RearAxle.BrakeTorque = 2243.0f;
+	RearAxle.HandbrakeTorque = 4313.0f;
 
 	LowDragWing.DragArea = 0.92f;
 	LowDragWing.DownforceArea = 1.1f;

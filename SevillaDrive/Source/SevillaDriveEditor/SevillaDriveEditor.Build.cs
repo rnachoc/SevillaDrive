@@ -16,6 +16,7 @@ public class SevillaDriveEditor : ModuleRules
 			"AssetRegistry",
 			"MeshDescription",
 			"PhysicsCore",
+			"SkeletalMeshUtilitiesCommon",
 			"StaticMeshDescription",
 			"UnrealEd"
 		});

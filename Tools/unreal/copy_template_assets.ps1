@@ -12,7 +12,6 @@ if (-not (Test-Path $shared) -or -not (Test-Path $template)) {
 }
 
 $folders = @(
-    @("$shared\SportsCar", "Vehicles\SportsCar"),
     @("$shared\PhysicsMaterials", "Vehicles\PhysicsMaterials"),
     @("$template\Input", "VehicleTemplate\Input"),
     @("$template\Materials", "VehicleTemplate\Materials"),

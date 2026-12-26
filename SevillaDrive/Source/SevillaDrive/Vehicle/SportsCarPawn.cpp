@@ -2,6 +2,7 @@
 #include "SevillaDrive.h"
 #include "Vehicle/SportsCarMovementComponent.h"
 #include "Camera/CameraComponent.h"
+#include "ChaosVehicleWheel.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EnhancedInputComponent.h"
@@ -17,11 +18,19 @@ namespace
 	constexpr float ResetHeightCm = 50.0f;
 	constexpr float CameraRecenterSpeed = 1.5f;
 	constexpr float AirAngularDamping = 1.5f;
+	/** Ángulo de la pinza alrededor del eje, desde arriba: detrás del eje delantero y delante del trasero. */
+	constexpr double CaliperAngle = 69.0;
 
-	UStaticMeshComponent* AddVisualMesh(AActor& Owner, USceneComponent* Parent, FName Name, FName Socket)
+	/** Las mallas de la rueda miran a +Y, el lado derecho; en el izquierdo se giran media vuelta. */
+	FQuat GetWheelFacing(bool bLeft)
+	{
+		return FQuat(FRotator(0.0, bLeft ? 180.0 : 0.0, 0.0));
+	}
+
+	UStaticMeshComponent* AddVisualMesh(AActor& Owner, USceneComponent* Parent, FName Name)
 	{
 		UStaticMeshComponent* Component = Owner.CreateDefaultSubobject<UStaticMeshComponent>(Name);
-		Component->SetupAttachment(Parent, Socket);
+		Component->SetupAttachment(Parent);
 		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		return Component;
 	}
@@ -34,21 +43,17 @@ ASportsCarPawn::ASportsCarPawn(const FObjectInitializer& ObjectInitializer)
 
 	GetMesh()->SetSimulatePhysics(true);
 	GetMesh()->SetCollisionProfileName(TEXT("Vehicle"));
+	GetMesh()->SetVisibility(false);
 
-	BodyMesh = AddVisualMesh(*this, GetMesh(), TEXT("BodyMesh"), NAME_None);
-	GlassMesh = AddVisualMesh(*this, GetMesh(), TEXT("GlassMesh"), NAME_None);
+	BodyMesh = AddVisualMesh(*this, GetMesh(), TEXT("BodyMesh"));
 	for (const TCHAR* Corner : { TEXT("FL"), TEXT("FR"), TEXT("BL"), TEXT("BR") })
 	{
-		WheelMeshes.Add(AddVisualMesh(*this, GetMesh(), *FString::Printf(TEXT("WheelMesh_%s"), Corner), *FString::Printf(TEXT("Phys_Wheel_%s"), Corner)));
-		// El eje de la malla es su Y y su cara exterior mira a +Y: se gira hacia el eje del hueso y se refleja en la izquierda.
-		const bool bLeft = Corner[1] == TEXT('L');
-		WheelMeshes.Last()->SetRelativeRotation(FRotator(0.0, bLeft ? -90.0 : 90.0, 0.0));
-		WheelMeshes.Last()->SetRelativeScale3D(FVector(bLeft ? -1.0 : 1.0, 1.0, 1.0));
+		AddWheel(Corner);
 	}
 
 	ChaseArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("ChaseArm"));
 	ChaseArm->SetupAttachment(GetMesh());
-	ChaseArm->SetRelativeLocation(FVector(0.0, 0.0, 90.0));
+	ChaseArm->SetRelativeLocation(FVector(0.0, 0.0, 104.0));
 	ChaseArm->TargetArmLength = 520.0f;
 	ChaseArm->SocketOffset = FVector(0.0, 0.0, 90.0);
 	ChaseArm->bInheritPitch = false;
@@ -63,11 +68,26 @@ ASportsCarPawn::ASportsCarPawn(const FObjectInitializer& ObjectInitializer)
 
 	BonnetCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("BonnetCamera"));
 	BonnetCamera->SetupAttachment(GetMesh());
-	BonnetCamera->SetRelativeLocation(FVector(70.0, 0.0, 115.0));
+	BonnetCamera->SetRelativeLocation(FVector(95.0, 0.0, 122.0));
 	BonnetCamera->SetFieldOfView(85.0f);
 	BonnetCamera->bAutoActivate = false;
 
 	SportsCarMovement = CastChecked<USportsCarMovementComponent>(GetVehicleMovementComponent());
+}
+
+void ASportsCarPawn::AddWheel(const TCHAR* Corner)
+{
+	const bool bFront = Corner[0] == TEXT('F');
+	const bool bLeft = Corner[1] == TEXT('L');
+	USceneComponent* Hub = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("WheelHub_%s"), Corner));
+	Hub->SetupAttachment(GetMesh(), *FString::Printf(TEXT("Phys_Wheel_%s"), Corner));
+	WheelHubs.Add(Hub);
+
+	WheelMeshes.Add(AddVisualMesh(*this, Hub, *FString::Printf(TEXT("WheelMesh_%s"), Corner)));
+	WheelMeshes.Last()->SetRelativeRotation(GetWheelFacing(bLeft));
+
+	CaliperMeshes.Add(AddVisualMesh(*this, Hub, *FString::Printf(TEXT("CaliperMesh_%s"), Corner)));
+	CaliperMeshes.Last()->SetRelativeRotation(FQuat(FRotator(bFront ? CaliperAngle : -CaliperAngle, 0.0, 0.0)) * GetWheelFacing(bLeft));
 }
 
 void ASportsCarPawn::PawnClientRestart()
@@ -136,7 +156,20 @@ void ASportsCarPawn::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	GetMesh()->SetAngularDamping(SportsCarMovement->IsMovingOnGround() ? 0.0f : AirAngularDamping);
+	UpdateWheels();
 	UpdateChaseCamera(DeltaTime);
+}
+
+void ASportsCarPawn::UpdateWheels()
+{
+	const int32 NumWheels = FMath::Min(WheelHubs.Num(), SportsCarMovement->Wheels.Num());
+	for (int32 Index = 0; Index < NumWheels; ++Index)
+	{
+		const UChaosVehicleWheel* Wheel = SportsCarMovement->Wheels[Index];
+		WheelHubs[Index]->SetRelativeLocationAndRotation(FVector(0.0, 0.0, Wheel->GetSuspensionOffset()), FRotator(0.0, Wheel->GetSteerAngle(), 0.0));
+		const bool bLeft = Index % 2 == 0;
+		WheelMeshes[Index]->SetRelativeRotation(FQuat(FRotator(Wheel->GetRotationAngle(), 0.0, 0.0)) * GetWheelFacing(bLeft));
+	}
 }
 
 void ASportsCarPawn::UpdateChaseCamera(float DeltaTime)

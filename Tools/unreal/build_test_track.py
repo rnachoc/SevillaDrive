@@ -15,7 +15,7 @@ INPUT = "/Game/Input"
 MATERIALS = "/Game/Materials"
 MAP_PATH = "/Game/Maps/TestTrack"
 TEMPLATE_INPUT = "/Game/VehicleTemplate/Input"
-CAR_MESHES = "/Game/Vehicles/SportsCar"
+CAR_MESHES = "/Game/Cars/Meshes"
 
 M = 100.0  # centímetros por metro
 FLOOR_LENGTH_M = 8000.0
@@ -107,14 +107,13 @@ def build_car(actions: dict[str, unreal.InputAction], contexts: list[unreal.Inpu
     defaults = unreal.get_default_object(blueprint.generated_class())
 
     mesh = defaults.get_editor_property("mesh")
-    mesh.set_editor_property("skeletal_mesh_asset", load(f"{CAR_MESHES}/SKM_SportsCar"))
-    mesh.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_BLUEPRINT)
-    mesh.set_editor_property("anim_class", load(f"{CAR_MESHES}/ABP_SportsCar").generated_class())
+    mesh.set_editor_property("skeletal_mesh_asset", load(f"{CAR_MESHES}/SKM_Car"))
+    mesh.set_editor_property("anim_class", None)
     defaults.get_editor_property("vehicle_movement_component").set_editor_property("config", config)
-    defaults.get_editor_property("body_mesh").set_editor_property("static_mesh", load(f"{CAR_MESHES}/SM_SportsCar"))
-    defaults.get_editor_property("glass_mesh").set_editor_property("static_mesh", load(f"{CAR_MESHES}/SM_SportsCar_Glass"))
-    for wheel in defaults.get_editor_property("wheel_meshes"):
-        wheel.set_editor_property("static_mesh", load(f"{CAR_MESHES}/SM_SportsCar_Wheel"))
+    defaults.get_editor_property("body_mesh").set_editor_property("static_mesh", load(f"{CAR_MESHES}/SM_Car_Body"))
+    for prop, name in (("wheel_meshes", "SM_Car_Wheel"), ("caliper_meshes", "SM_Car_Caliper")):
+        for component in defaults.get_editor_property(prop):
+            component.set_editor_property("static_mesh", load(f"{CAR_MESHES}/{name}"))
 
     defaults.set_editor_property("input_contexts", contexts)
     for prop, action in {

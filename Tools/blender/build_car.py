@@ -1,6 +1,6 @@
 """Genera el coche completo y lo guarda en Art/coche/coche.blend.
 
-blender -b --factory-startup --python-exit-code 1 -P Tools/blender/build_car.py -- [--render CARPETA] [--samples N]
+blender -b --factory-startup --python-exit-code 1 -P Tools/blender/build_car.py -- [--render CARPETA] [--export CARPETA]
 """
 
 import argparse
@@ -13,7 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from car import body, details, scene, wheels  # noqa: E402
+from car import body, details, export, scene, wheels  # noqa: E402
 from car.panels import Projector  # noqa: E402
 
 BLEND = ROOT / "Art" / "coche" / "coche.blend"
@@ -95,6 +95,7 @@ def build() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--render", type=Path)
+    parser.add_argument("--export", type=Path)
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--width", type=int, default=1000)
     parser.add_argument("--views", nargs="*", default=list(VIEWS))
@@ -104,6 +105,8 @@ def main() -> None:
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND), compress=True)
     print("triangulos", sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.data.polygons))
+    if options.export:
+        export.write(options.export, MATERIALS)
     if options.render:
         scene.studio()
         scene.setup_render(options.samples, (options.width, options.width * 9 // 16))

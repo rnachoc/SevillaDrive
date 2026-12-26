@@ -28,7 +28,7 @@ Todas las capturas son del juego empaquetado.
 
 ![El coche visto de lado](docs/capturas/coche.jpg)
 
-Es provisional: viene de la plantilla Vehicle de Epic. En la fase 3 lo sustituye uno de diseño propio.
+Es una berlina negra de propulsión trasera con alerón de cola de pato, modelada con scripts de Blender. Es la primera versión: en la fase 3 se le da más detalle.
 
 ## Cómo se juega
 
@@ -67,7 +67,7 @@ git clone https://github.com/rnachoc/SevillaDrive.git
 cd SevillaDrive
 ```
 
-**2. Copia los assets de la plantilla Vehicle de Epic.** El coche provisional es de Epic y no se incluye aquí; el script lo copia de tu instalación del motor. Si no está en la ruta por defecto, añade `-Engine "<ruta>"`.
+**2. Copia los assets de la plantilla Vehicle de Epic.** Las acciones de control y los conos de la pista son de Epic y no se incluyen aquí; el script los copia de tu instalación del motor. Si no está en la ruta por defecto, añade `-Engine "<ruta>"`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Tools\unreal\copy_template_assets.ps1
@@ -102,19 +102,21 @@ A 1920×1080 con TSR y resolución interna al 67 %. «p99» es el percentil 99.
 | Tirón máximo | **99 ms** | **882 ms** | 40 ms | 31 ms | 50 ms |
 | RAM al terminar | 1,4 GB | 1,4 GB | 1,6 GB | 1,6 GB | 12 GB |
 
+La tabla es de la fase 2, con el coche provisional. Con el coche propio, una vuelta a Sevilla da 92 fps de media y un p99 de 15,7 ms.
+
 El juego usa unos 3,3 GB de VRAM en Sevilla. Los dos tirones de la pista superan el límite; son casos aislados y su causa sigue sin aclarar.
 
 ### Conducción
 
 | Prueba | Resultado | Objetivo |
 |---|---|---|
-| 0–100 km/h | 3,36 s | 3,2–3,8 s |
-| 100–0 km/h | 31,6 m | 30–36 m |
+| 0–100 km/h | 3,42 s | 3,2–3,8 s |
+| 100–0 km/h | 31,5 m | 30–36 m |
 | Desvío en recta a 200 km/h | 0,00 m | < 1 m |
-| Eslalon a 80 km/h | 0,9° de balanceo, 4 ruedas en el suelo | no volcar |
-| Exceso de gas sin control de tracción | se cruza 25° y se recupera en 1,35 s | recuperable |
-| Exceso de gas con control de tracción | 2,3° de deriva | informativo |
-| Vuelta a Sevilla a 60 km/h | 2,29 km en 151 s, 4 ruedas siempre en el suelo | sin saltos |
+| Eslalon a 80 km/h | 1,1° de balanceo, 4 ruedas en el suelo | no volcar |
+| Exceso de gas sin control de tracción | se cruza 27° y se recupera en 1,52 s | recuperable |
+| Exceso de gas con control de tracción | 2,5° de deriva | informativo |
+| Vuelta a Sevilla a 60 km/h | 2,29 km en 152 s, 4 ruedas siempre en el suelo | sin saltos |
 
 ### Precisión del mapa
 
@@ -128,7 +130,7 @@ Desfase frente a la ortofoto PNOA de junio de 2025. El objetivo es 1 m como máx
 | Muelles | 6 | 0,75–2,75 m; 4 pasan de 1 m |
 | Bordillos | 5 | 0,4–3,4 m; 2 pasan de 1 m |
 
-El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bordillos. El detalle está en [fase 1](docs/mediciones/fase-1.md) y [fase 2](docs/mediciones/fase-2.md).
+El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bordillos. El detalle está en [fase 1](docs/mediciones/fase-1.md), [fase 2](docs/mediciones/fase-2.md) y [fase 3](docs/mediciones/fase-3.md).
 
 ### Repetir las pruebas
 
@@ -144,7 +146,7 @@ El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bor
 |---|---|---|
 | 1. Coche en pista vacía | Física, cámaras, telemetría y pista de pruebas | Terminada |
 | 2. Circuito sin texturas | Datos, terreno, río, calles, puentes y volúmenes | Terminada, con la precisión de muelles y bordillos por mejorar |
-| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | En curso: primera versión del coche en Blender |
+| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | En curso: el coche propio ya está en el juego |
 | 4. Circuito completo | Fachadas, monumentos, vegetación, día y noche | Pendiente |
 | 5. Vida | Tráfico, peatones y sonido | Pendiente |
 | 6. Juego | Contrarreloj con fantasma, menú, opciones y guardado | Pendiente |
@@ -190,13 +192,13 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 24 tests de Python y 14 de Unreal. Los de Python se pasan desde `Tools\geo`:
+Son 24 tests de los datos, 6 del modelo del coche y 14 de Unreal. Los de Python se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest
 ```
 
-Los de Unreal están en el editor, en Session Frontend → Automation, con el filtro `SevillaDrive`.
+Los de Blender se pasan igual, con `..\blender\tests` al final. Los de Unreal están en el editor, en Session Frontend → Automation, con el filtro `SevillaDrive`.
 
 ## Datos y licencias
 

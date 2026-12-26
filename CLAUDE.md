@@ -7,7 +7,8 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 
 - Fase 1 (coche en pista vacía) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-1.md`. La pista y el coche se generan con `Tools/unreal/build_test_track.py`.
 - Fase 2 (circuito sin texturas) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-2.md`. El mapa se regenera con `Tools/unreal/build_sevilla.ps1`, con el editor cerrado.
-- Fase 3 (coche propio y tramo bonito) en curso. Primera versión del coche, una berlina negra con alerón de cola de pato, generada con `Tools/blender/build_car.py` y pendiente de que Nacho la revise. Aún no está en el juego.
+- Fase 3 (coche propio y tramo bonito) en curso. El coche propio ya sustituye al de Epic: se genera y se importa con `Tools/unreal/import_car.ps1`, con el editor cerrado. Nacho ha pedido llevarlo a calidad fotorrealista por fases. Mediciones en `docs/mediciones/fase-3.md`.
+- Todo material que use una malla Nanite necesita la marca de uso Nanite; sin ella, el juego empaquetado dibuja la copia simplificada. Los materiales del mapa de la fase 2 aún no la tienen.
 - Queda abierto de la fase 2: muelles y algunos bordillos se desvían más de 1 m de la ortofoto.
 - Queda abierto de la fase 1: probar el mando y aclarar los tirones aislados (hasta 882 ms, límite 50 ms), que podrían venir de otros programas.
 - Chaos simula con el objeto por defecto de la clase de rueda, no con las instancias. La restricción de suspensión está desactivada en `DefaultEngine.ini` porque cargaba con parte del peso.
