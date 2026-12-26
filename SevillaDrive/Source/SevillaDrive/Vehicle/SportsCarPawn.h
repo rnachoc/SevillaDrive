@@ -29,6 +29,7 @@ public:
 	virtual void FellOutOfWorld(const UDamageType& DamageType) override;
 
 	USportsCarMovementComponent* GetSportsCarMovement() const { return SportsCarMovement; }
+	const TArray<TObjectPtr<UStaticMeshComponent>>& GetWheelMeshes() const { return WheelMeshes; }
 
 	void SetSteering(float Value);
 	void SetThrottle(float Value);

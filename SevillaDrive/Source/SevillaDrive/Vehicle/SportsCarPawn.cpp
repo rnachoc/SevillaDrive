@@ -40,6 +40,10 @@ ASportsCarPawn::ASportsCarPawn(const FObjectInitializer& ObjectInitializer)
 	for (const TCHAR* Corner : { TEXT("FL"), TEXT("FR"), TEXT("BL"), TEXT("BR") })
 	{
 		WheelMeshes.Add(AddVisualMesh(*this, GetMesh(), *FString::Printf(TEXT("WheelMesh_%s"), Corner), *FString::Printf(TEXT("Phys_Wheel_%s"), Corner)));
+		// El eje de la malla es su Y y su cara exterior mira a +Y: se gira hacia el eje del hueso y se refleja en la izquierda.
+		const bool bLeft = Corner[1] == TEXT('L');
+		WheelMeshes.Last()->SetRelativeRotation(FRotator(0.0, bLeft ? -90.0 : 90.0, 0.0));
+		WheelMeshes.Last()->SetRelativeScale3D(FVector(bLeft ? -1.0 : 1.0, 1.0, 1.0));
 	}
 
 	ChaseArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("ChaseArm"));
