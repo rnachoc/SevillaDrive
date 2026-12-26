@@ -201,6 +201,10 @@ Los de Unreal están en el editor, en Session Frontend → Automation, con el fi
 | IGN, ortofoto PNOA | Solo para comprobar posiciones | PNOA de máxima actualidad, junio de 2025, CC-BY 4.0 scne.es |
 | Dirección General del Catastro | Volúmenes de edificios | Elaboración propia a partir de datos de agosto de 2026, transformados. Sin valor oficial |
 
+Las atribuciones también se ven dentro del juego, con la tecla H:
+
+![Pantalla de créditos](docs/capturas/creditos.jpg)
+
 - Los datos derivados de OpenStreetMap (suelo, río, puentes y ruta) se ofrecen bajo la ODbL 1.0.
 - Los originales no se incluyen. El origen de cada descarga está en [Tools/geo/FUENTES.md](Tools/geo/FUENTES.md), y el de los assets externos, en [docs/ASSETS.md](docs/ASSETS.md).
 - El código no tiene licencia abierta por ahora: se puede consultar, pero todos los derechos están reservados.
