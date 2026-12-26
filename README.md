@@ -108,7 +108,7 @@ A 1920×1080 con TSR y resolución interna al 67 %. «p99» es el percentil 99.
 | Tirón máximo | **99 ms** | **882 ms** | 40 ms | 31 ms | 50 ms |
 | RAM al terminar | 1,4 GB | 1,4 GB | 1,6 GB | 1,6 GB | 12 GB |
 
-La tabla es de la fase 2, con el coche provisional. Con el coche propio, una vuelta a Sevilla da 92 fps de media y un p99 de 15,7 ms.
+La tabla es de la fase 2, con el coche provisional. Con el coche propio detallado, una vuelta a Sevilla da 105 fps de media, un p99 de 12,8 ms y un tirón máximo de 21 ms.
 
 El juego usa unos 3,3 GB de VRAM en Sevilla. Los dos tirones de la pista superan el límite; son casos aislados y su causa sigue sin aclarar.
 
