@@ -7,7 +7,7 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 
 - Fase 1 (coche en pista vacía) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-1.md`. La pista y el coche se generan con `Tools/unreal/build_test_track.py`.
 - Fase 2 (circuito sin texturas) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-2.md`. El mapa se regenera con `Tools/unreal/build_sevilla.ps1`, con el editor cerrado.
-- Fase 3 (coche propio y tramo bonito) sin empezar. El coche se modela en Blender con las imágenes que pase Nacho.
+- Fase 3 (coche propio y tramo bonito) en curso. Primera versión del coche, una berlina negra con alerón de cola de pato, generada con `Tools/blender/build_car.py` y pendiente de que Nacho la revise. Aún no está en el juego.
 - Queda abierto de la fase 2: muelles y algunos bordillos se desvían más de 1 m de la ortofoto.
 - Queda abierto de la fase 1: probar el mando y aclarar los tirones aislados (hasta 882 ms, límite 50 ms), que podrían venir de otros programas.
 - Chaos simula con el objeto por defecto de la clase de rueda, no con las instancias. La restricción de suspensión está desactivada en `DefaultEngine.ini` porque cargaba con parte del peso.
@@ -31,7 +31,7 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 - Visual Studio 2022 17.14, MSVC 14.44.35230, Windows SDK 10.0.26100.
 - UE 5.9 pide MSVC 14.44.35211 o posterior. El 14.51 no está soportado.
 - Unreal MCP: plugins «Unreal MCP» y «All Toolsets»; servidor en `http://127.0.0.1:8000/mcp` por defecto. Necesita el editor abierto.
-- Blender MCP: complemento de Blender Lab. Hace falta desde la fase 3.
+- Blender 5.3.1 en `C:\Program Files\Blender Foundation\Blender 5.3`. Se maneja con scripts de Python, sin el complemento MCP.
 
 ## Presupuesto de rendimiento
 

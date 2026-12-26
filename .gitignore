@@ -39,3 +39,10 @@ desktop.ini
 # Assets de Epic: se copian del motor con Tools/unreal/copy_template_assets.ps1
 SevillaDrive/Content/Vehicles/
 SevillaDrive/Content/VehicleTemplate/
+
+# Imágenes de terceros usadas como referencia
+Art/referencias/
+Art/fotos/
+
+# Se genera con Tools/blender/build_car.py
+Art/coche/
