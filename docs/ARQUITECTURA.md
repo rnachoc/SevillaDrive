@@ -96,13 +96,14 @@ Aceptación:
 
 ### Fase 3. Tramo bonito
 
-Alcance: calle Betis y Puente de Triana con calidad final a una hora fija.
+Alcance: primero, el coche propio, modelado en Blender a partir de las imágenes de Nacho; después, calle Betis y Puente de Triana con calidad final a una hora fija.
 
 Aceptación:
 1. Diez capturas comparadas con fotos propias, aprobadas por Nacho.
 2. Dentro del presupuesto de CLAUDE.md; mínimo 45 fps y objetivo 60.
 3. VRAM del juego ≤ 6,5 GB.
 4. Ninguna marca real visible.
+5. El coche propio sustituye al provisional de Epic: ruedas alineadas, sin logos ni formas identificables de una marca, y las pruebas de conducción siguen dentro de sus objetivos.
 
 Es el punto de decisión: si el resultado no convence o no cabe en el presupuesto, se ajusta el nivel gráfico antes de seguir.
 

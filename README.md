@@ -24,6 +24,12 @@ La calle Betis se recorre al revés que en la realidad.
 
 Todas las capturas son del juego empaquetado.
 
+### El coche
+
+![El coche visto de lado](docs/capturas/coche.jpg)
+
+Es provisional: viene de la plantilla Vehicle de Epic. En la fase 3 lo sustituye uno de diseño propio.
+
 ## Cómo se juega
 
 De momento es conducción libre: no hay cronómetro de vuelta ni rivales. En pantalla se ven velocidad, marcha, revoluciones, tiempo de 0 a 100 km/h y distancia de frenada. Si caes al río, vuelves a la salida.
@@ -138,7 +144,7 @@ El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bor
 |---|---|---|
 | 1. Coche en pista vacía | Física, cámaras, telemetría y pista de pruebas | Terminada |
 | 2. Circuito sin texturas | Datos, terreno, río, calles, puentes y volúmenes | Terminada, con la precisión de muelles y bordillos por mejorar |
-| 3. Tramo bonito | Calle Betis y Puente de Triana con calidad final | Pendiente |
+| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | Pendiente |
 | 4. Circuito completo | Fachadas, monumentos, vegetación, día y noche | Pendiente |
 | 5. Vida | Tráfico, peatones y sonido | Pendiente |
 | 6. Juego | Contrarreloj con fantasma, menú, opciones y guardado | Pendiente |
@@ -184,7 +190,7 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 24 tests de Python y 13 de Unreal. Los de Python se pasan desde `Tools\geo`:
+Son 24 tests de Python y 14 de Unreal. Los de Python se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest

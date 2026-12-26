@@ -37,6 +37,8 @@ Un intento anterior en tiempo real se salió de la calle: el registro muestra ga
 
 Las pruebas `launch`, `straight`, `slalom`, `slide` y `traction` dan lo mismo que en la fase 1.
 
+Tras aceptar la fase se corrigieron las ruedas visuales, que estaban tumbadas. La física no las usa: la vuelta y las cinco pruebas de la pista repiten los mismos resultados.
+
 ## Precisión
 
 Desfase frente a la ortofoto PNOA de junio de 2025, a 25 cm por píxel. Los puntos se eligieron al medir, no antes.
