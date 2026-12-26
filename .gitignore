@@ -1,0 +1,41 @@
+# Unreal
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+**/FileOpenOrder/
+*.sln
+*.slnx
+
+# Visual Studio, Rider, VS Code
+.vs/
+.idea/
+.vscode/
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+
+# Blender
+*.blend1
+*.blend2
+
+# Python
+__pycache__/
+.venv/
+
+# Datos originales: el Catastro prohíbe redistribuirlos
+Tools/geo/data/raw/
+
+# Se regenera con sevilla_geo.build
+Tools/geo/data/out/
+
+# Local
+.env
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+
+# Assets de Epic: se copian del motor con Tools/unreal/copy_template_assets.ps1
+SevillaDrive/Content/Vehicles/
+SevillaDrive/Content/VehicleTemplate/
