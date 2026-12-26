@@ -22,13 +22,19 @@ La calle Betis se recorre al revés que en la realidad.
 |---|---|
 | ![Pista de pruebas](docs/capturas/pista-pruebas.jpg) | ![Cámara de capó](docs/capturas/camara-capo.jpg) |
 
-Todas las capturas son del juego empaquetado.
+Estas capturas y la del coche de lado son del juego empaquetado.
 
 ### El coche
 
 ![El coche visto de lado](docs/capturas/coche.jpg)
 
-Es una berlina negra de propulsión trasera con alerón de cola de pato, modelada con scripts de Blender. Es la primera versión: en la fase 3 se le da más detalle.
+Es una berlina negra de propulsión trasera con alerón de cola de pato, modelada con scripts de Blender: 1,94 millones de triángulos, sin texturas ni mallas externas. Puertas, capó, maletero, interior, cristales y ruedas son piezas separadas.
+
+| Materiales finales | Material neutro, para ver la geometría |
+|---|---|
+| ![Ocho vistas con materiales finales](docs/capturas/coche-estudio.jpg) | ![Ocho vistas en gris](docs/capturas/coche-neutro.jpg) |
+
+Estas dos láminas son renders de Blender.
 
 ## Cómo se juega
 
@@ -114,7 +120,7 @@ El juego usa unos 3,3 GB de VRAM en Sevilla. Los dos tirones de la pista superan
 | 100–0 km/h | 31,5 m | 30–36 m |
 | Desvío en recta a 200 km/h | 0,00 m | < 1 m |
 | Eslalon a 80 km/h | 1,1° de balanceo, 4 ruedas en el suelo | no volcar |
-| Exceso de gas sin control de tracción | se cruza 27° y se recupera en 1,52 s | recuperable |
+| Exceso de gas sin control de tracción | se cruza 27° y se recupera en 1,53 s | recuperable |
 | Exceso de gas con control de tracción | 2,5° de deriva | informativo |
 | Vuelta a Sevilla a 60 km/h | 2,29 km en 152 s, 4 ruedas siempre en el suelo | sin saltos |
 
@@ -165,6 +171,7 @@ Los criterios de aceptación de cada fase están en [docs/ARQUITECTURA.md](docs/
 | `SevillaDrive/Source/SevillaDrive` | Coche, cámaras, telemetría, pruebas de conducción y créditos |
 | `SevillaDrive/Source/SevillaDriveEditor` | Importador de mallas |
 | `Tools/geo` | Pipeline de datos y sus tests |
+| `Tools/blender` | Modelo del coche, renders de comprobación y tests |
 | `Tools/unreal` | Generación de la pista, del coche y del mapa |
 | `docs` | Arquitectura, mediciones, assets y capturas |
 
@@ -192,13 +199,19 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 24 tests de los datos, 6 del modelo del coche y 14 de Unreal. Los de Python se pasan desde `Tools\geo`:
+Son 24 tests de los datos, 22 del modelo del coche y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest
 ```
 
-Los de Blender se pasan igual, con `..\blender\tests` al final. Los de Unreal están en el editor, en Session Frontend → Automation, con el filtro `SevillaDrive`.
+Los del coche necesitan Blender 5.3 y ese mismo entorno de Python. Se pasan desde la raíz:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 -P Tools\blender\tests\run.py
+```
+
+Los de Unreal están en el editor, en Session Frontend → Automation, con el filtro `SevillaDrive`.
 
 ## Datos y licencias
 
@@ -216,6 +229,6 @@ Las atribuciones también se ven dentro del juego, con la tecla H:
 - Los datos derivados de OpenStreetMap (suelo, río, puentes y ruta) se ofrecen bajo la ODbL 1.0.
 - Los originales no se incluyen. El origen de cada descarga está en [Tools/geo/FUENTES.md](Tools/geo/FUENTES.md), y el de los assets externos, en [docs/ASSETS.md](docs/ASSETS.md).
 - El código no tiene licencia abierta por ahora: se puede consultar, pero todos los derechos están reservados.
-- El coche no representa ninguna marca real.
+- El coche no lleva nombres, logos ni emblemas de ninguna marca.
 
 SevillaDrive uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
