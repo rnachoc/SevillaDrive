@@ -46,3 +46,7 @@ Art/fotos/
 
 # Se genera con Tools/blender/build_car.py
 Art/coche/
+
+# Piezas propias de esta copia del proyecto
+Tools/blender/car/local.py
+SevillaDrive/Content/Cars/Local/

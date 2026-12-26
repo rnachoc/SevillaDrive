@@ -32,6 +32,8 @@ SIDE_INTAKE = [(2.20, 0.425, 0.385), (2.13, 0.570, 0.402), (2.03, 0.725, 0.405),
 CENTRE_INTAKE = [(0.0, 0.330), (0.330, 0.330), (0.375, 0.312), (0.450, 0.215), (0.0, 0.205)]
 PLATE_RECESS = [(0.0, 0.888), (0.390, 0.882), (0.345, 0.770), (0.270, 0.712), (0.180, 0.700), (0.0, 0.698)]
 REAR_VENT = [(-2.265, 0.790, 0.520), (-2.215, 0.815, 0.485), (-2.150, 0.840, 0.400), (-2.140, 0.845, 0.320), (-2.180, 0.830, 0.285), (-2.195, 0.825, 0.310), (-2.190, 0.825, 0.400)]
+PIPE = [(-0.052, 0.036), (0.044, 0.036), (0.062, -0.032), (-0.040, -0.032)]
+PIPE_CENTERS = ((0.428, 0.262), (0.562, 0.274))
 WINDSCREEN = [(0.945, 0.0), (0.930, 0.350), (0.835, 0.660), (0.780, 0.672), (0.500, 0.602), (0.185, 0.522), (0.150, 0.480), (0.125, 0.0)]
 REAR_WINDOW = [(-0.985, 0.0), (-1.010, 0.430), (-1.055, 0.478), (-1.400, 0.520), (-1.640, 0.575), (-1.730, 0.540), (-1.765, 0.300), (-1.775, 0.0)]
 
@@ -123,7 +125,8 @@ def _openings(t: Tracer) -> list[Seam]:
     centre = lambda view, path, radius: mouth(t.centered(t.draw(view, path_with_corners(path, radius)), 0, -1))
     diffuser = t.centered(t.draw(REAR, smooth([(0.0, 0.440), (0.200, 0.438), (0.360, 0.424), (0.520, 0.386), (0.625, 0.320), (0.680, 0.215)])), 0)
     return [lamp(LAMP, LAMP_RADII), lamp(TAIL, 0.045), centre(FRONT, GRILLE, 0.05), centre(FRONT, CENTRE_INTAKE, 0.03), mouth(t.snap(_loop(SIDE_INTAKE, 0.030))),
-            centre(REAR, PLATE_RECESS, 0.045), Seam(t.snap(_loop(REAR_VENT, 0.020)), 0.0020, 0.0050, True), Seam(np.vstack([diffuser, [body.CAP_RINGS + 11.0, body.SILL_ROW]]), DOOR_GAP, DOOR_RADIUS)]
+            centre(REAR, PLATE_RECESS, 0.045), Seam(t.snap(_loop(REAR_VENT, 0.020)), 0.0020, 0.0050, True), Seam(np.vstack([diffuser, [body.CAP_RINGS + 11.0, body.SILL_ROW]]), DOOR_GAP, DOOR_RADIUS),
+            *[mouth(t.draw(REAR, _loop([(y + 1.07 * a, z + 1.09 * b) for a, b in PIPE], 0.018))) for y, z in PIPE_CENTERS]]
 
 
 def _underside(t: Tracer) -> list[Seam]:
@@ -150,7 +153,7 @@ def _creases(t: Tracer) -> list[Array]:
 SEEDS = {
     "Capo": (1.50, 0.20, 0.95), "Torpedo": (0.965, 0.10, 1.0), "Techo": (-0.40, 0.20, 1.43), "Costado": (-1.60, 0.88, 0.75), "AletaDelantera": (1.42, 0.90, 0.75),
     "PuertaDelantera": (0.30, 0.90, 0.60), "PuertaTrasera": (-0.60, 0.90, 0.60), "Talonera": (0.0, 0.88, 0.25), "Maletero": (-2.10, 0.20, 1.06),
-    "ParagolpesDelantero": (2.20, 0.30, 0.43), "ParagolpesTrasero": (-2.48, 0.20, 0.54), "Difusor": (-2.47, 0.20, 0.32), "Bajos": (0.0, 0.10, 0.165),
+    "ParagolpesDelantero": (2.20, 0.30, 0.43), "ParagolpesTrasero": (-2.48, 0.20, 0.54), "Difusor": (-2.47, 0.20, 0.36), "Bajos": (0.0, 0.10, 0.165),
     "Parabrisas": (0.60, 0.20, 1.17), "Luneta": (-1.40, 0.20, 1.23), "VentanaDelantera": (0.10, 0.70, 1.12), "VentanaTrasera": (-0.60, 0.70, 1.12), "VentanaFija": (-1.10, 0.70, 1.08),
     "MarcoDelantero": (0.64, 0.74, 1.01), "MarcoTrasero": (-0.947, 0.70, 1.10), "Faro": (1.90, 0.74, 0.67), "Piloto": (-2.20, 0.76, 0.78),
     "FondoParrilla": (2.20, 0.20, 0.60), "FondoCentral": (2.25, 0.20, 0.27), "FondoLateral": (2.07, 0.66, 0.31), "FondoMatricula": (-2.42, 0.20, 0.80), "FondoRejilla": (-2.17, 0.83, 0.38),
@@ -158,8 +161,8 @@ SEEDS = {
 SINKS = {"Parabrisas": 0.0025, "Luneta": 0.0025, "VentanaDelantera": 0.0060, "VentanaTrasera": 0.0060, "VentanaFija": 0.0060, "Faro": 0.0010, "Piloto": 0.0010,
          "FondoParrilla": 0.085, "FondoCentral": 0.080, "FondoLateral": 0.070, "FondoMatricula": 0.030, "FondoRejilla": 0.035, "CubetaFaro": 0.058, "CubetaPiloto": 0.040}
 MATERIALS = {
-    "Torpedo": "Negro", "Difusor": "Carbono", "Bajos": "Hueco", "MarcoDelantero": "Negro", "MarcoTrasero": "Negro", "Faro": "Optica", "Piloto": "OpticaRoja", "CubetaFaro": "Reflector", "CubetaPiloto": "Reflector",
-    **{name: "Cristal" for name in ("Parabrisas", "Luneta", "VentanaDelantera", "VentanaTrasera", "VentanaFija")},
+    "Torpedo": "Negro", "Parabrisas": "Parabrisas", "Difusor": "Carbono", "Bajos": "Hueco", "MarcoDelantero": "Negro", "MarcoTrasero": "Negro", "Faro": "Optica", "Piloto": "OpticaRoja", "CubetaFaro": "Reflector", "CubetaPiloto": "ReflectorRojo",
+    **{name: "Cristal" for name in ("Luneta", "VentanaDelantera", "VentanaTrasera", "VentanaFija")},
     **{name: "Hueco" for name in ("FondoParrilla", "FondoCentral", "FondoLateral", "FondoRejilla", "FondoJuntas")},
     **{f"Forro{name}": "Interior" for name in ("Techo", "PuertaDelantera", "PuertaTrasera", "Costado", "MarcoDelantero", "MarcoTrasero")},
 }

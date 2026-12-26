@@ -47,6 +47,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
 	TObjectPtr<UStaticMeshComponent> BodyMesh;
 
+	/** Capó, maletero, puertas, cristales e interior: una malla por pieza. El componente termina en el nombre de la suya. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
+	TArray<TObjectPtr<UStaticMeshComponent>> PanelMeshes;
+
 	/** Bujes: suben con la suspensión y giran con la dirección. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coche")
 	TArray<TObjectPtr<USceneComponent>> WheelHubs;
@@ -124,6 +128,8 @@ private:
 	void OnToggleTraction();
 
 	void AddWheel(const TCHAR* Corner);
+	/** Añade las piezas de /Game/Cars/Local si existen. Son propias de cada copia y no se publican. */
+	void AddLocalParts();
 	void UpdateWheels();
 	void UpdateChaseCamera(float DeltaTime);
 

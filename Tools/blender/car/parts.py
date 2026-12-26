@@ -98,14 +98,23 @@ def snapped(sheet: Sheet, path: Sequence[Sequence[float]], step: float = 0.006) 
     return sheet.place(np.array(grid))
 
 
-def ribbon(sheet: Sheet, path: Sequence[Sequence[float]], profile: Array, lift: float = 0.0, scale: Callable[[Array], Array] | None = None, step: float = 0.006) -> Solid:
-    """Barre un perfil (ancho, alto) sobre la chapa; `scale` lo estrecha según el avance de 0 a 1."""
+def ribbon(sheet: Sheet, path: Sequence[Sequence[float]], profile: Array, lift: float = 0.0, scale: Callable[[Array], Array] | None = None, step: float = 0.006, soften: int = 0) -> Solid:
+    """Barre un perfil (ancho, alto) sobre la chapa; `scale` lo estrecha según el avance de 0 a 1 y `soften` alisa el recorrido."""
     points, normals = snapped(sheet, path, step)
+    if soften:
+        points, normals = _softened(points, soften), _softened(normals, soften)
+        normals /= np.linalg.norm(normals, axis=1, keepdims=True)
     along = np.gradient(points, axis=0)
     side = np.cross(normals, along)
     side /= np.linalg.norm(side, axis=1, keepdims=True)
     factor = np.ones(len(points)) if scale is None else scale(np.linspace(0, 1, len(points)))
     return sweep([p + np.outer(profile[:, 0] * f, s) + np.outer(profile[:, 1] * f + lift, n) for p, n, s, f in zip(points, normals, side, factor)])
+
+
+def _softened(rows: Array, reach: int) -> Array:
+    """Media móvil que conserva los extremos."""
+    ends = np.vstack([2 * rows[:1] - rows[reach:0:-1], rows, 2 * rows[-1:] - rows[-2:-reach - 2:-1]])
+    return np.column_stack([np.convolve(column, np.ones(2 * reach + 1) / (2 * reach + 1), mode="valid") for column in ends.T])
 
 
 def tapered(ends: float) -> Callable[[Array], Array]:

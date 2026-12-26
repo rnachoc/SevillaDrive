@@ -11,10 +11,10 @@ struct FSportsCarAxle
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, Category = "Rueda", meta = (Units = "cm"))
-	float WheelRadius = 34.5f;
+	float WheelRadius = 33.2f;
 
 	UPROPERTY(EditAnywhere, Category = "Rueda", meta = (Units = "cm"))
-	float WheelWidth = 26.8f;
+	float WheelWidth = 24.8f;
 
 	UPROPERTY(EditAnywhere, Category = "Rueda", meta = (Units = "kg"))
 	float WheelMass = 20.0f;
@@ -87,7 +87,7 @@ public:
 
 	/** Altura del centro de masas sobre el eje de las ruedas. */
 	UPROPERTY(EditAnywhere, Category = "Chasis", meta = (Units = "cm"))
-	float CenterOfMassAboveAxle = 10.5f;
+	float CenterOfMassAboveAxle = 11.8f;
 
 	/** Curva de par: X = rpm, Y = Nm. */
 	UPROPERTY(EditAnywhere, Category = "Motor")
@@ -109,7 +109,7 @@ public:
 	float ReverseRatio = 3.4f;
 
 	UPROPERTY(EditAnywhere, Category = "Transmisión")
-	float FinalRatio = 3.614f;
+	float FinalRatio = 3.478f;
 
 	UPROPERTY(EditAnywhere, Category = "Transmisión", meta = (Units = "s"))
 	float GearChangeTime = 0.06f;

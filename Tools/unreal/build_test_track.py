@@ -111,6 +111,8 @@ def build_car(actions: dict[str, unreal.InputAction], contexts: list[unreal.Inpu
     mesh.set_editor_property("anim_class", None)
     defaults.get_editor_property("vehicle_movement_component").set_editor_property("config", config)
     defaults.get_editor_property("body_mesh").set_editor_property("static_mesh", load(f"{CAR_MESHES}/SM_Car_Body"))
+    for component in defaults.get_editor_property("panel_meshes"):
+        component.set_editor_property("static_mesh", load(f"{CAR_MESHES}/SM_Car_{component.get_name().split('_')[-1]}"))
     for prop, name in (("wheel_meshes", "SM_Car_Wheel"), ("caliper_meshes", "SM_Car_Caliper")):
         for component in defaults.get_editor_property(prop):
             component.set_editor_property("static_mesh", load(f"{CAR_MESHES}/{name}"))

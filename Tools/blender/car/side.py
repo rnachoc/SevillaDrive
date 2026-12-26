@@ -4,14 +4,14 @@ import numpy as np
 
 from . import body
 from .layout import DLO, smooth
-from .panels import SIDE, TOP, Projector, path_with_corners, rounded
-from .parts import Array, Part, Solid, capsule, join, pair, ribbon, solid, sweep, tapered
+from .panels import SIDE, TOP, Projector, rounded
+from .parts import Array, Part, Solid, capsule, pair, ribbon, solid, sweep, tapered
 
 FUEL_CAP = (-1.560, 0.865, 0.076)
 
 
 def side_trim(p: Projector) -> list[Part]:
-    return [*_mirrors(), *_handles(p), *_mouldings(p), *_wipers(p), *_skirts(), *_fuel_cap(p)]
+    return [*liners(), *_mirrors(), *_handles(p), *_mouldings(p), *_wipers(p), *_skirts(p), *_fuel_cap(p)]
 
 
 def _mirrors() -> list[Part]:
@@ -90,17 +90,15 @@ def _strip(p: Projector, points: list, shape: Array, lift: float) -> Solid:
     return sweep([q + np.outer(shape[:, 0] * k, s) + np.outer(shape[:, 1] * k + lift, n) for q, s, n, k in zip(place, side, normals, size)])
 
 
-def _skirts() -> list[Part]:
-    """Talonera: labio con canto vivo que se ensancha hacia la rueda trasera."""
-    rows = []
-    for x in np.linspace(1.03, -1.03, 70):
-        edge = float(body.sill_y(np.array(x)))
-        ease = min(1.0, (1.03 - abs(x)) / 0.10 + 0.10) ** 0.6
-        reach = (0.026 + 0.016 * np.clip((0.4 - x) / 1.4, 0, 1)) * ease
-        rise = 0.022 * np.clip((-0.62 - x) / 0.38, 0, 1) ** 2 * ease
-        shape = ((-0.110, 0.196), (-0.012, 0.196), (0.004, 0.189), (reach - 0.006, 0.172 + rise), (reach, 0.170 + rise), (reach + 0.0015, 0.164 + rise), (reach - 0.003, 0.158 + rise), (0.0, 0.150), (-0.110, 0.146))
-        rows.append(np.array([(x, edge + y, z) for y, z in shape]))
-    return pair("FaldonLateral", "Carbono", sweep(rows))
+def _skirts(p: Projector) -> list[Part]:
+    """Labio delantero y taloneras: siguen el borde inferior de la carrocería y se afilan en las puntas."""
+    blade = lambda reach: np.array([(0.007, -0.030), (0.007, reach * 0.55), (0.0035, reach - 0.004), (0.0008, reach), (-0.0018, reach - 0.001), (-0.0040, reach * 0.6), (-0.006, -0.030)])
+    nose = [(float(body.front_x(np.array(y), np.array(0.19))), y, 0.172) for y in np.linspace(0.0, 0.62, 12)] + [(2.03, 0.76, 0.172), (1.93, 0.83, 0.174), (1.82, 0.88, 0.176)]
+    close = lambda t: np.clip((1 - t) / 0.16, 0.05, 1) ** 0.55
+    sill = [(x, float(body.sill_y(np.array(x))), 0.186) for x in np.linspace(1.055, -1.055, 60)]
+    fin = [(x, float(body.sill_y(np.array(x))) + 0.004, 0.196 + 0.034 * np.clip((-0.55 - x) / 0.45, 0, 1) ** 1.5) for x in np.linspace(-0.20, -1.045, 40)]
+    return [*pair("Faldon", "Carbono", ribbon(p.sheet, smooth(nose), blade(0.040), 0.0, close, soften=10)), *pair("FaldonLateral", "Carbono", ribbon(p.sheet, sill, blade(0.036), 0.0, tapered(0.05), soften=10)),
+            *pair("AletaTalonera", "Carbono", ribbon(p.sheet, fin, blade(0.030), 0.0, tapered(0.10), soften=10))]
 
 
 def _fuel_cap(p: Projector) -> list[Part]:
@@ -112,3 +110,19 @@ def _fuel_cap(p: Projector) -> list[Part]:
     flip = np.array([1.0, -1.0, 1.0])
     return [Part("TapaDeposito", "Pintura", np.array([tuple(v) for v in vertices]) * flip, [f[::-1] for f in faces], np.array([tuple(n) for n in normals]) * flip),
             Part("JuntaDeposito", "Junta", groove[0] * flip, [f[::-1] for f in groove[1]])]
+
+
+def liners() -> list[Part]:
+    """Interior de los pasos de rueda."""
+    parts = []
+    turns = np.linspace(-0.40, np.pi + 0.40, 60)
+    for axle, name in ((body.AXLE_X, "Delantero"), (-body.AXLE_X, "Trasero")):
+        rows = [(0.500, 0.0), (0.500, 0.300), (0.520, 0.355), (0.560, 0.372), (0.870, 0.372)]
+        points = np.array([(axle + r * np.cos(a), y, body.WHEEL_RADIUS + r * np.sin(a)) for y, r in rows for a in turns])
+        size = len(turns)
+        faces = [(k * size + i, k * size + i + 1, (k + 1) * size + i + 1, (k + 1) * size + i) for k in range(len(rows) - 1) for i in range(size - 1)]
+        inward = np.array([(0.0, 0.3, 0.0) if n < size else (axle - x, 0.15, body.WHEEL_RADIUS - z) for n, (x, _, z) in enumerate(points)])
+        inward /= np.linalg.norm(inward, axis=1, keepdims=True)
+        flip = np.array([1.0, -1.0, 1.0])
+        parts += [Part(f"Pase{name}_L", "Hueco", points, faces, inward), Part(f"Pase{name}_R", "Hueco", points * flip, [f[::-1] for f in faces], inward * flip)]
+    return parts

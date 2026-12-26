@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
-$log = "$root\SevillaDrive\Saved\Logs\import_car.log"
+$log = "$root\SevillaDrive\Saved\Logs\import_car_$(Get-Date -Format HHmmss).log"
 
 & $Blender -b --factory-startup --python-exit-code 1 -P "$root\Tools\blender\build_car.py" -- --export "$root\Art\coche\unreal" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Blender ha fallado." }

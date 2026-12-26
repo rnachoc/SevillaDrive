@@ -7,7 +7,7 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 
 - Fase 1 (coche en pista vacía) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-1.md`. La pista y el coche se generan con `Tools/unreal/build_test_track.py`.
 - Fase 2 (circuito sin texturas) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-2.md`. El mapa se regenera con `Tools/unreal/build_sevilla.ps1`, con el editor cerrado.
-- Fase 3 (coche propio y tramo bonito) en curso. El coche propio ya sustituye al de Epic: se genera y se importa con `Tools/unreal/import_car.ps1`, con el editor cerrado. Nacho ha pedido llevarlo a calidad fotorrealista por fases. Mediciones en `docs/mediciones/fase-3.md`.
+- Fase 3 (coche propio y tramo bonito) en curso. El coche propio ya sustituye al de Epic: se genera y se importa con `Tools/unreal/import_car.ps1`, con el editor cerrado. Nacho pidió llevarlo a calidad fotorrealista en seis fases; están hechas y pendientes de su visto bueno. Mediciones en `docs/mediciones/fase-3.md`.
 - Todo material que use una malla Nanite necesita la marca de uso Nanite; sin ella, el juego empaquetado dibuja la copia simplificada. Los materiales del mapa de la fase 2 aún no la tienen.
 - Queda abierto de la fase 2: muelles y algunos bordillos se desvían más de 1 m de la ortofoto.
 - Queda abierto de la fase 1: probar el mando y aclarar los tirones aislados (hasta 882 ms, límite 50 ms), que podrían venir de otros programas.
@@ -22,7 +22,9 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 - C++ para la lógica; Blueprint solo para enlazar assets y ajustar valores.
 - Comprobar cada API en las cabeceras de 5.9 instaladas. No escribir de memoria.
 - Lo generado desde datos no se edita a mano: se corrige el pipeline y se regenera.
-- Coche de diseño propio, propulsión trasera. Sin nombres, logos ni formas identificables de Porsche u otra marca en assets, código o textos.
+- Coche modelado por nosotros a partir de las fotos de Nacho, propulsión trasera. Nada de lo publicado lleva nombres ni logos de marcas.
+- Los emblemas son piezas aparte que solo existen en el PC de Nacho: `Tools/blender/car/local.py` y `Content/Cars/Local`, fuera de Git. Las capturas públicas se hacen sin ellos: `-NoLocalParts` en el juego y `--public` en `Tools/blender/review.py`.
+- El cristal del coche va en una malla aparte sin Nanite, porque Nanite no dibuja transparencias.
 - Comercios y carteles inventados.
 - Commit antes de cada cambio grande hecho por MCP.
 

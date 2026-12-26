@@ -69,41 +69,6 @@ class Projector:
             faces += [(start, start + 1, start + 3, start + 2)]
         return vertices, faces, normals
 
-    def cutter(self, view: View, polygon: Sequence[Point], depth: float, outside: float = 0.05) -> tuple[list[Vector], list[tuple[int, ...]]]:
-        """Volumen que vacía la chapa con la forma del polígono hasta la profundidad dada."""
-        points, faces, border = _fill(polygon, 0.012)
-        hits = [self.hit(view, p)[0] for p in points]
-        size = len(hits)
-        vertices = [h - view.inward * outside for h in hits] + [h + view.inward * depth for h in hits]
-        sides = [(a, b, b + size, a + size) for a, b in border]
-        return vertices, faces + [tuple(i + size for i in f[::-1]) for f in faces] + sides
-
-    def bar(self, view: View, path: Sequence[Point], width: float, sink: float, thickness: float = 0.020) -> list[np.ndarray]:
-        """Secciones de una lama que sigue la curva de la chapa, metida `sink` metros."""
-        sections = []
-        for u, v in resample(path, 0.02):
-            rows = [(self.hit(view, (u, v + side * width / 2))[0], side) for side in (1, -1)]
-            near = [place + view.inward * sink for place, _ in rows]
-            far = [place + view.inward * (sink + thickness) for place, _ in reversed(rows)]
-            sections.append(np.array([tuple(q) for q in near + far]))
-        return sections
-
-    def line(self, view: View, path: Sequence[Point], width: float = 0.005, offset: float = 0.0008, step: float = 0.012) -> MeshData:
-        """Cinta fina sobre la chapa: juntas entre paneles y líneas de luz."""
-        points = resample(path, step)
-        tangent = np.gradient(points, axis=0)
-        tangent /= np.linalg.norm(tangent, axis=1)[:, None]
-        side = np.column_stack([-tangent[:, 1], tangent[:, 0]]) * width / 2
-        vertices, normals = [], []
-        for left, right in zip(points + side, points - side):
-            for point in (left, right):
-                place, normal = self.hit(view, tuple(point))
-                vertices.append(place + normal * offset)
-                normals.append(normal)
-        faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)]
-        facing = (vertices[1] - vertices[0]).cross(vertices[3] - vertices[0])
-        return vertices, faces if facing.dot(normals[0]) > 0 else [f[::-1] for f in faces], normals
-
 
 def _fill(polygon: Sequence[Point], resolution: float) -> tuple[list[Point], list[tuple[int, ...]], list[tuple[int, int]]]:
     """Malla plana y fina del polígono: puntos, caras y aristas del borde."""
@@ -144,16 +109,6 @@ def rounded(polygon: Sequence[Point], radius: float | Sequence[float], steps: in
     return result
 
 
-def bend(path: Sequence[Point], steps: int = 40) -> list[Point]:
-    """Suaviza un trazo abierto conservando sus extremos."""
-    points = np.array(path, dtype=float)
-    for _ in range(4):
-        cut = np.vstack([points[:1], np.repeat(points[:-1], 2, axis=0) * np.tile([[0.75], [0.25]], (len(points) - 1, 1))
-                         + np.repeat(points[1:], 2, axis=0) * np.tile([[0.25], [0.75]], (len(points) - 1, 1)), points[-1:]])
-        points = cut
-    return [tuple(p) for p in points]
-
-
 def path_with_corners(path: Sequence[Point], radius: float) -> list[Point]:
     """Trazo abierto con las esquinas redondeadas."""
     points = [np.array(p, dtype=float) for p in path]
@@ -162,9 +117,3 @@ def path_with_corners(path: Sequence[Point], radius: float) -> list[Point]:
         cuts = [corner + side / np.linalg.norm(side) * min(radius, 0.45 * np.linalg.norm(side)) for side in (before - corner, after - corner)]
         result += [tuple((1 - t) ** 2 * cuts[0] + 2 * t * (1 - t) * corner + t**2 * cuts[1]) for t in np.linspace(0, 1, 8)]
     return [*result, tuple(points[-1])]
-
-
-def mirrored(data: MeshData) -> MeshData:
-    flip = lambda v: Vector((v.x, -v.y, v.z))
-    vertices, faces, normals = data
-    return [flip(v) for v in vertices], [f[::-1] for f in faces], [flip(n) for n in normals]

@@ -11,6 +11,9 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputActionValue.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -46,6 +49,10 @@ ASportsCarPawn::ASportsCarPawn(const FObjectInitializer& ObjectInitializer)
 	GetMesh()->SetVisibility(false);
 
 	BodyMesh = AddVisualMesh(*this, GetMesh(), TEXT("BodyMesh"));
+	for (const TCHAR* Panel : { TEXT("Bonnet"), TEXT("Boot"), TEXT("DoorFL"), TEXT("DoorFR"), TEXT("DoorBL"), TEXT("DoorBR"), TEXT("Interior"), TEXT("Glass") })
+	{
+		PanelMeshes.Add(AddVisualMesh(*this, GetMesh(), *FString::Printf(TEXT("PanelMesh_%s"), Panel)));
+	}
 	for (const TCHAR* Corner : { TEXT("FL"), TEXT("FR"), TEXT("BL"), TEXT("BR") })
 	{
 		AddWheel(Corner);
@@ -88,6 +95,32 @@ void ASportsCarPawn::AddWheel(const TCHAR* Corner)
 
 	CaliperMeshes.Add(AddVisualMesh(*this, Hub, *FString::Printf(TEXT("CaliperMesh_%s"), Corner)));
 	CaliperMeshes.Last()->SetRelativeRotation(FQuat(FRotator(bFront ? CaliperAngle : -CaliperAngle, 0.0, 0.0)) * GetWheelFacing(bLeft));
+}
+
+void ASportsCarPawn::AddLocalParts()
+{
+	if (FParse::Param(FCommandLine::Get(), TEXT("NoLocalParts")))
+	{
+		return;
+	}
+	const auto Attach = [this](const TCHAR* Path, USceneComponent* Parent)
+	{
+		UStaticMesh* Part = FPackageName::DoesPackageExist(Path) ? LoadObject<UStaticMesh>(nullptr, Path) : nullptr;
+		if (!Part)
+		{
+			return;
+		}
+		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
+		Component->SetStaticMesh(Part);
+		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Component->SetupAttachment(Parent);
+		Component->RegisterComponent();
+	};
+	Attach(TEXT("/Game/Cars/Local/SM_Car_LocalBody"), BodyMesh);
+	for (UStaticMeshComponent* Wheel : WheelMeshes)
+	{
+		Attach(TEXT("/Game/Cars/Local/SM_Car_LocalWheel"), Wheel);
+	}
 }
 
 void ASportsCarPawn::PawnClientRestart()
@@ -143,6 +176,7 @@ void ASportsCarPawn::BeginPlay()
 {
 	Super::BeginPlay();
 
+	AddLocalParts();
 	StartTransform = GetActorTransform();
 }
 

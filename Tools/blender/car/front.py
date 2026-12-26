@@ -4,9 +4,9 @@ import numpy as np
 from mathutils import Vector
 
 from . import body
-from .layout import CENTRE_INTAKE, GRILLE, LAMP, SIDE_INTAKE, smooth
+from .layout import CENTRE_INTAKE, GRILLE, SIDE_INTAKE, smooth
 from .panels import FRONT, Projector, corner_view, path_with_corners, rounded
-from .parts import Array, Part, Solid, capsule, honeycomb, join, lathe, pair, relief, ribbon, snapped, solid, sweep, tapered
+from .parts import Array, Part, capsule, honeycomb, lathe, pair, relief, ribbon, solid, sweep, tapered
 
 SLATS = [0.036 + 0.072 * k for k in range(6)]
 LAMP_AXIS = (0.93, 0.36, 0.06)
@@ -32,6 +32,12 @@ def _nose(y: Array, z: Array) -> Array:
     return body.front_x(np.asarray(y, dtype=float), np.asarray(z, dtype=float))
 
 
+def radar_center() -> tuple[float, float, float]:
+    """Centro del disco de la parrilla, por delante de todas las lamas que cruza."""
+    heights = np.linspace(0.585 - 0.092, 0.585 + 0.092, 20)
+    return float(_nose(np.zeros(20), heights).max()) + 0.003, 0.0, 0.585
+
+
 def _grille() -> list[Part]:
     parts = []
     outline = _mirror(path_with_corners(GRILLE, 0.05))
@@ -51,8 +57,7 @@ def _grille() -> list[Part]:
         bar = capsule(0.022, 0.0045, 0.002)
         parts.append(solid(f"Travesano_{k}", "Plastico", sweep([np.column_stack([float(_nose(v, height)) - 0.052 + bar[:, 0], np.full(len(bar), v), height + bar[:, 1]]) for v in y * half / 0.47])))
     parts.append(solid("RejillaParrilla", "Plastico", honeycomb(outline, lambda y, z: _nose(y, z) - 0.070, 0.0105, 0.0016)))
-    center = (float(_nose(0.0, 0.585)) - 0.004, 0.0, 0.585)
-    parts.append(solid("Radar", "NegroBrillo", lathe([(0.001, 0.004), (0.050, 0.003), (0.078, 0.0), (0.090, -0.006), (0.092, -0.012), (0.088, -0.045), (0.001, -0.045)], center, (1, 0, 0), 72)))
+    parts.append(solid("Radar", "NegroBrillo", lathe([(0.001, 0.004), (0.050, 0.003), (0.078, 0.0), (0.090, -0.006), (0.092, -0.012), (0.088, -0.045), (0.001, -0.045)], radar_center(), (1, 0, 0), 72)))
     return parts
 
 
@@ -128,7 +133,7 @@ def _channel(width: float, depth: float, wall: float) -> Array:
 def _projector(p: Projector, name: str, at: tuple[float, float], radius: float) -> list[Part]:
     place, _ = p.hit(FRONT, at)
     axis = Vector(LAMP_AXIS).normalized()
-    center = place - axis * 0.030
+    center = place - axis * 0.040
     r = radius
     bezel = [(r * 1.28, -0.004), (r * 1.26, 0.004), (r * 1.18, 0.007), (r * 1.08, 0.004), (r, -0.006), (r * 0.98, -0.020), (r * 1.28, -0.022)]
     dome = [(max(r * np.sin(a), 0.0004), -0.016 + r * 0.42 * np.cos(a)) for a in np.linspace(0, np.pi / 2, 12)] + [(r * 0.98, -0.026), (0.0004, -0.026)]
