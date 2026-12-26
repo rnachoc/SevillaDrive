@@ -51,6 +51,23 @@ def material(name: str, color: Sequence[float], roughness: float, metallic: floa
     return result
 
 
+def glass(name: str, tint: Sequence[float], gloss: float = 0.0) -> bpy.types.Material:
+    """Vidrio fino: deja pasar la luz teñida y refleja más de canto."""
+    result = bpy.data.materials.new(name)
+    result.use_nodes = True
+    nodes, links = result.node_tree.nodes, result.node_tree.links
+    nodes.remove(nodes["Principled BSDF"])
+    clear, shine, mix, edge = (nodes.new(kind) for kind in ("ShaderNodeBsdfTransparent", "ShaderNodeBsdfGlossy", "ShaderNodeMixShader", "ShaderNodeFresnel"))
+    clear.inputs["Color"].default_value = (*tint, 1.0)
+    shine.inputs["Roughness"].default_value = gloss
+    edge.inputs["IOR"].default_value = 1.5
+    links.new(edge.outputs[0], mix.inputs[0])
+    links.new(clear.outputs[0], mix.inputs[1])
+    links.new(shine.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes["Material Output"].inputs["Surface"])
+    return result
+
+
 def studio() -> None:
     """Suelo gris y paneles de luz para que se lean los reflejos."""
     world = bpy.data.worlds.new("Estudio")

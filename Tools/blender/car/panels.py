@@ -1,12 +1,14 @@
 """Piezas que se dibujan en plano y se proyectan sobre la carrocería."""
 
 from collections.abc import Sequence
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 import bmesh
 import numpy as np
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+
+if TYPE_CHECKING:
+    from .shell import Sheet
 
 Point = tuple[float, float]
 MeshData = tuple[list[Vector], list[tuple[int, ...]], list[Vector]]
@@ -37,35 +39,17 @@ def corner_view(degrees: float, front: bool) -> View:
 
 
 class Projector:
-    def __init__(self, vertices: Sequence, faces: Sequence) -> None:
-        self.vertices = [Vector(v) for v in vertices]
-        self.faces = [tuple(f) for f in faces]
-        self.tree = BVHTree.FromPolygons(self.vertices, self.faces)
-        self.normals = [Vector() for _ in self.vertices]
-        for face in self.faces:
-            if len(face) == 4:
-                a, b, c, d = (self.vertices[i] for i in face)
-                normal = (d - b).cross(c - a)
-                for index in face:
-                    self.normals[index] += normal
-        for normal in self.normals:
-            normal.normalize()
+    """Proyecta dibujos sobre la carrocería; la hoja solo tiene el lado izquierdo y el derecho sale por simetría."""
 
-    def normal_at(self, point: Vector, face: int) -> Vector:
-        corners = [self.vertices[i] for i in self.faces[face]]
-        weights = [1.0 / max((corner - point).length, 1e-6) for corner in corners]
-        return sum((self.normals[i] * w for i, w in zip(self.faces[face], weights)), Vector()).normalized()
-
-    def nearest_normal(self, point: Vector) -> Vector:
-        place, _, face, _ = self.tree.find_nearest(point)
-        return self.normal_at(place, face)
+    def __init__(self, sheet: "Sheet") -> None:
+        self.sheet = sheet
 
     def hit(self, view: View, point: Point) -> tuple[Vector, Vector]:
-        base = view.u * point[0] + view.v * point[1]
-        place, _, face, _ = self.tree.ray_cast(base - view.inward * RAY_START, view.inward)
-        if place is None:
-            raise ValueError(f"El punto {point} no cae sobre la carrocería")
-        return place, self.normal_at(place, face)
+        origin, inward = view.u * point[0] + view.v * point[1] - view.inward * RAY_START, view.inward.copy()
+        side = -1 if origin.y < 0 else 1
+        origin.y, inward.y = origin.y * side, inward.y * side
+        place, normal = self.sheet.place(self.sheet.hit(origin, inward)[None])
+        return Vector(place[0] * [1, side, 1]), Vector(normal[0] * [1, side, 1])
 
     def patch(self, view: View, polygon: Sequence[Point], offset: float, resolution: float = 0.02, depth: float = 0.006) -> MeshData:
         """Pieza con la forma del polígono, pegada a la chapa y con el canto metido hacia dentro."""
