@@ -7,9 +7,12 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 
 - Fase 1 (coche en pista vacía) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-1.md`. La pista y el coche se generan con `Tools/unreal/build_test_track.py`.
 - Fase 2 (circuito sin texturas) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-2.md`. El mapa se regenera con `Tools/unreal/build_sevilla.ps1`, con el editor cerrado.
-- Fase 3 (coche propio y tramo bonito) en curso. El coche propio ya sustituye al de Epic: se genera y se importa con `Tools/unreal/import_car.ps1`, con el editor cerrado. Nacho pidió llevarlo a calidad fotorrealista en seis fases; aceptadas por Nacho el 27-12-2026. Falta el tramo de calle Betis y Puente de Triana. Mediciones en `docs/mediciones/fase-3.md`.
-- Todo material que use una malla Nanite necesita la marca de uso Nanite; sin ella, el juego empaquetado dibuja la copia simplificada. Los materiales del mapa de la fase 2 aún no la tienen.
-- Queda abierto de la fase 2: muelles y algunos bordillos se desvían más de 1 m de la ortofoto.
+- Fase 3 (coche propio y tramo bonito) en curso. El coche propio ya sustituye al de Epic: se genera y se importa con `Tools/unreal/import_car.ps1`, con el editor cerrado. Nacho pidió llevarlo a calidad fotorrealista en seis fases; aceptadas por Nacho el 27-12-2026. El tramo de calle Betis y Puente de Triana y la mejora visual de todo el circuito están montados, medidos y empaquetados, pendientes del visto bueno de Nacho; medidas, fuentes y confianza en `docs/BETIS.md`, y defectos conocidos en `docs/AUDITORIA-VISUAL.md`. Mediciones en `docs/mediciones/fase-3.md`.
+- El suelo va sin Nanite: su simplificación se come los bordillos. Edificios, piezas y árboles sí lo usan.
+- La GPU está a 0,3 ms de su límite en el circuito.
+- Todo material que use una malla Nanite necesita la marca de uso Nanite; sin ella, el juego empaquetado dibuja la copia simplificada. Los materiales del mapa la llevan desde `Tools/unreal/street_materials.py`.
+- Antes de regenerar el mapa, exportar las piezas con `Tools/blender/build_street.py` y los datos con `python -m sevilla_geo.build`. Tras tocar las cotas del suelo, repetir `-DrivingTest=lap`: las cuatro ruedas no deben despegarse.
+- Queda abierto de la fase 2: fuera del tramo de Betis y Triana, muelles y algunos bordillos se desvían más de 1 m de la ortofoto.
 - Queda abierto de la fase 1: probar el mando y aclarar los tirones aislados (hasta 882 ms, límite 50 ms), que podrían venir de otros programas.
 - Chaos simula con el objeto por defecto de la clase de rueda, no con las instancias. La restricción de suspensión está desactivada en `DefaultEngine.ini` porque cargaba con parte del peso.
 - El reparto de agarre es delicado: con más rigidez delantera que trasera el coche serpentea por encima de 150 km/h. Tras tocar neumáticos, repetir todas las pruebas de `-DrivingTest`.
@@ -64,7 +67,7 @@ Medir en build Development independiente, nunca en el editor. Si algo se pasa, s
 | PNOA (CNIG/IGN) | Terreno, alturas, ortofoto | CC BY 4.0. Fórmula: «Obra derivada de <producto> <fecha> CC-BY 4.0 <productores>» |
 | Fotos propias | Fachadas y texturas | Sin matrículas, caras ni marcas |
 
-- Prohibido Google Maps, Street View y sus tiles, también como referencia para calcar.
+- Google Maps, Street View y Google Earth: solo consulta visual a mano. Prohibido capturar de forma automática, descargar tiles, usarlos como textura o calcar geometría. Hasta ahora no se han usado.
 - `Tools/geo/data/raw/` nunca entra en Git.
 - OSM y Catastro se procesan por separado, sin mezclarlos en una sola base de datos, para que la ODbL no alcance a los datos del Catastro.
 - Cada descarga se anota en `Tools/geo/FUENTES.md` con producto, fecha, URL y EPSG.

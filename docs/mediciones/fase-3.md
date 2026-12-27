@@ -62,3 +62,26 @@ Estas cinco pruebas se han pasado en el editor en modo juego, sin gráficos y a 
 | RAM al terminar | sin medir | 1,6 GB | 12 GB |
 
 El percentil 99 de la GPU sube 0,6 ms. Los fps suben aunque el modelo pesa más, probablemente porque la medición anterior se hizo con otros procesos en marcha. Las dos no son del todo comparables.
+
+## Betis, Puente de Triana y mejora visual
+
+Mapa con 1.049 mallas y 81.699 piezas colocadas, 6.558 árboles según el inventario municipal y 1.028 volúmenes con fachada propia. Dos vueltas seguidas de la build empaquetada a 1920×1080, con TSR al 67 %, el 27-12-2026.
+
+| Medida | Antes, coche detallado | Vuelta 1 | Vuelta 2 | Límite |
+|---|---|---|---|---|
+| fps medios | 105,1 | 78,7 | 78,6 | 60 |
+| Fotograma, percentil 99 | 12,8 ms | 14,8 ms | 14,9 ms | 16,6 ms |
+| GPU, percentil 99 | 8,4 ms | 13,6 ms | 13,7 ms | 14 ms |
+| Hilo de juego, percentil 99 | 4,2 ms | 3,0 ms | 2,9 ms | 8 ms |
+| Tirón máximo | 21 ms | 18 ms | 18 ms | 50 ms |
+| VRAM del juego | 3,3 GB | 4,2 GB | 4,2 GB | 6,5 GB |
+| RAM al terminar | 1,6 GB | 2,1 GB | 2,1 GB | 12 GB |
+
+- La GPU queda a 0,3 ms del límite. Lo siguiente que se añada en esa zona tiene que salir de otro sitio.
+- La primera vuelta después de empaquetar tuvo un fotograma de 83 ms con el coche aún parado. No se repite en los arranques siguientes.
+- La vuelta se completa sin choques: 2,29 km en 152 s. Cuatro ruedas en el suelo salvo un instante (0,05–0,07 s) en algunas vueltas: el piloto automático se cierra en la primera curva y roza el bordillo de 10 cm. No hay más golpes en el resto del recorrido.
+- Las copas de los árboles se han visto completas entre 15 y 76 km/h. No se ha probado a más velocidad.
+- El paquete final, con los créditos corregidos, repite los valores: 78,6 fps, percentil 99 de 14,8 ms y GPU en 13,6 ms.
+- El coche no ha cambiado, así que no se han repetido las pruebas de pista.
+
+Comparativas con las mismas cámaras, sacadas del editor: [fachadas](../capturas/antes-despues-fachadas.jpg), [vegetación y aceras](../capturas/antes-despues-vegetacion.jpg) y [río y puente](../capturas/antes-despues-rio.jpg).

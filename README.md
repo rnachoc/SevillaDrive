@@ -4,7 +4,7 @@ Juego de conducción ambientado en Sevilla, hecho con Unreal Engine 5.9 y C++. U
 
 ![El coche en la calle Betis, con el río a la derecha](docs/capturas/betis.jpg)
 
-**Estado: fase 2 de 7.** El circuito se puede conducir entero, con terreno, río, puentes y edificios en volumen. Todavía no hay texturas, árboles, tráfico ni sonido.
+**Estado: fase 3 de 7.** El circuito se puede conducir entero al atardecer, con fachadas, comercios inventados, arbolado, mobiliario urbano, río y farolas encendidas. Todavía no hay tráfico, peatones ni sonido.
 
 ## El circuito
 
@@ -18,11 +18,21 @@ La calle Betis se recorre al revés que en la realidad.
 |---|---|
 | ![Puente de Triana](docs/capturas/puente-triana.jpg) | ![Paseo de Colón](docs/capturas/paseo-colon.jpg) |
 
-| Pista de pruebas | Cámara de capó |
+| Altozano | Cámara de capó |
 |---|---|
-| ![Pista de pruebas](docs/capturas/pista-pruebas.jpg) | ![Cámara de capó](docs/capturas/camara-capo.jpg) |
+| ![Plaza del Altozano](docs/capturas/altozano.jpg) | ![Cámara de capó](docs/capturas/camara-capo.jpg) |
 
 Estas capturas y la del coche de lado son del juego empaquetado.
+
+### Antes y después
+
+Mismas cámaras, sacadas del editor de Unreal, antes y después de la mejora visual de diciembre de 2026.
+
+![Fachadas, puertas y escaparates antes y después](docs/capturas/antes-despues-fachadas.jpg)
+
+Hay dos láminas más: [vegetación y aceras](docs/capturas/antes-despues-vegetacion.jpg) y [río y puente](docs/capturas/antes-despues-rio.jpg).
+
+Las medidas y la especie de cada árbol salen de datos abiertos; el dibujo de muchas fachadas es estimado. Qué es medido y qué no, en [docs/BETIS.md](docs/BETIS.md).
 
 ### El coche
 
@@ -101,16 +111,16 @@ A 1920×1080 con TSR y resolución interna al 67 %. «p99» es el percentil 99.
 
 | Medida | Pista, 3 min | Pista, 10 min | Sevilla, vuelta 1 | Sevilla, vuelta 2 | Límite |
 |---|---|---|---|---|---|
-| fps medios | 104,7 | 107,5 | 110,5 | 107,0 | 60 |
-| Fotograma, p99 | 14,0 ms | 14,1 ms | 13,2 ms | 13,1 ms | 16,6 ms |
-| GPU, p99 | 7,3 ms | 7,3 ms | 8,0 ms | 7,9 ms | 14 ms |
-| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 4,4 ms | 4,3 ms | 8 ms |
-| Tirón máximo | **99 ms** | **882 ms** | 40 ms | 31 ms | 50 ms |
-| RAM al terminar | 1,4 GB | 1,4 GB | 1,6 GB | 1,6 GB | 12 GB |
+| fps medios | 104,7 | 107,5 | 78,7 | 78,6 | 60 |
+| Fotograma, p99 | 14,0 ms | 14,1 ms | 14,8 ms | 14,9 ms | 16,6 ms |
+| GPU, p99 | 7,3 ms | 7,3 ms | 13,6 ms | 13,7 ms | 14 ms |
+| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,0 ms | 2,9 ms | 8 ms |
+| Tirón máximo | **99 ms** | **882 ms** | 18 ms | 18 ms | 50 ms |
+| RAM al terminar | 1,4 GB | 1,4 GB | 2,1 GB | 2,1 GB | 12 GB |
 
-La tabla es de la fase 2, con el coche provisional. Con el coche propio detallado, una vuelta a Sevilla da 105 fps de media, un p99 de 12,8 ms y un tirón máximo de 21 ms.
+Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual. El primer arranque tras instalar puede dar un tirón de unos 80 ms antes de salir.
 
-El juego usa unos 3,3 GB de VRAM en Sevilla. Los dos tirones de la pista superan el límite; son casos aislados y su causa sigue sin aclarar.
+El juego usa unos 4,2 GB de VRAM en Sevilla. Los dos tirones de la pista superan el límite; son casos aislados y su causa sigue sin aclarar.
 
 ### Conducción
 
@@ -152,7 +162,7 @@ El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bor
 |---|---|---|
 | 1. Coche en pista vacía | Física, cámaras, telemetría y pista de pruebas | Terminada |
 | 2. Circuito sin texturas | Datos, terreno, río, calles, puentes y volúmenes | Terminada, con la precisión de muelles y bordillos por mejorar |
-| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | En curso: el coche propio ya está en el juego |
+| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | Montada y medida, pendiente de aceptar |
 | 4. Circuito completo | Fachadas, monumentos, vegetación, día y noche | Pendiente |
 | 5. Vida | Tráfico, peatones y sonido | Pendiente |
 | 6. Juego | Contrarreloj con fantasma, menú, opciones y guardado | Pendiente |
@@ -171,7 +181,7 @@ Los criterios de aceptación de cada fase están en [docs/ARQUITECTURA.md](docs/
 | `SevillaDrive/Source/SevillaDrive` | Coche, cámaras, telemetría, pruebas de conducción y créditos |
 | `SevillaDrive/Source/SevillaDriveEditor` | Importador de mallas |
 | `Tools/geo` | Pipeline de datos y sus tests |
-| `Tools/blender` | Modelo del coche, renders de comprobación y tests |
+| `Tools/blender` | Coche, puente, árboles, piezas de fachada y mobiliario, con sus tests |
 | `Tools/unreal` | Generación de la pista, del coche y del mapa |
 | `docs` | Arquitectura, mediciones, assets y capturas |
 
@@ -191,6 +201,12 @@ python -m venv .venv; .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m sevilla_geo.download
 ```
 
+Las piezas de calle, el puente y los árboles se generan con Blender 5.3:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 -P ..\blender\build_street.py -- --export
+```
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File ..\unreal\build_sevilla.ps1
 ```
@@ -199,13 +215,13 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 24 tests de los datos, 22 del modelo del coche y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
+Son 80 tests de los datos, 120 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest
 ```
 
-Los del coche necesitan Blender 5.3 y ese mismo entorno de Python. Se pasan desde la raíz:
+Los del modelado necesitan Blender 5.3 y ese mismo entorno de Python. Se pasan desde la raíz:
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 -P Tools\blender\tests\run.py
@@ -220,6 +236,10 @@ Los de Unreal están en el editor, en Session Frontend → Automation, con el fi
 | OpenStreetMap | Calles, río y puentes | Contiene información de OpenStreetMap, © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), bajo la [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) |
 | IGN, MDT05 | Terreno | Obra derivada de MDT05 PNOA-LiDAR, CC-BY 4.0 scne.es |
 | IGN, ortofoto PNOA | Solo para comprobar posiciones | PNOA de máxima actualidad, junio de 2025, CC-BY 4.0 scne.es |
+| IGN, MDS normalizado | Alturas de edificios | Obra derivada del MDS normalizado, LiDAR PNOA, CC-BY 4.0 scne.es |
+| Ayuntamiento de Sevilla, Parques y Jardines | Posición, especie y tamaño de árboles y palmeras | Inventario municipal, IDE.Sevilla, CC BY-NC 4.0: sin uso comercial |
+| Gerencia de Urbanismo de Sevilla | Bordillos, marcas viales y mobiliario | Elaboración propia a partir de la cartografía 1:1.000 |
+| [Poly Haven](https://polyhaven.com/license) | Texturas | CC0 |
 | Dirección General del Catastro | Volúmenes de edificios | Elaboración propia a partir de datos de agosto de 2026, transformados. Sin valor oficial |
 
 Las atribuciones también se ven dentro del juego, con la tecla H:
