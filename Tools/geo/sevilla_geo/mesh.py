@@ -42,6 +42,19 @@ def polygons(geometry: Any) -> Array:
     return parts[(shapely.get_type_id(parts) == 3) & (shapely.area(parts) > MIN_TRIANGLE_M2)]
 
 
+def solid(geometry: Any) -> Any:
+    """Solo las superficies: quita las líneas y puntos que deja un borde compartido."""
+    return shapely.multipolygons(polygons(geometry))
+
+
+def meet(a: Any, b: Any) -> Any:
+    return solid(shapely.intersection(solid(a), solid(b), grid_size=SNAP_M))
+
+
+def cut(a: Any, b: Any) -> Any:
+    return solid(shapely.difference(solid(a), solid(b), grid_size=SNAP_M))
+
+
 def triangulate(geometry: Any) -> Array:
     """Triángulos 2D antihorarios (n, 3, 2), sin añadir vértices en los bordes."""
     pieces = polygons(geometry)
@@ -58,7 +71,7 @@ def triangulate(geometry: Any) -> Array:
 
 def drape(region: Any, height: HeightFn, cell: float = CELL_M) -> Array:
     """Corta la región con una rejilla y apoya cada vértice en la función de altura."""
-    region = shapely.intersection(region, region.envelope, grid_size=SNAP_M)
+    region = solid(shapely.intersection(region, region.envelope, grid_size=SNAP_M))
     if region.is_empty:
         return np.empty((0, 3, 3))
     min_x, min_y, max_x, max_y = region.bounds
@@ -129,6 +142,21 @@ def extrude(footprint: Any, bottom: float, top: float) -> Array:
             edges = np.stack([upper[:-1], upper[1:]], axis=1)
             walls.append(skirt(edges, np.full((len(edges), 2), bottom)))
     return np.concatenate([roof, *walls])
+
+
+def box_sweep(path: Array, width: float, bottom: float, top: float, absolute_bottom: bool = False) -> Array:
+    """Muro de sección rectangular centrado en una línea (n, 3). `bottom` y `top` se miden desde la línea."""
+    along = np.gradient(path[:, :2], axis=0)
+    along /= np.linalg.norm(along, axis=1)[:, None]
+    side = np.column_stack([-along[:, 1], along[:, 0]]) * width / 2
+    low = np.full(len(path), bottom) if absolute_bottom else path[:, 2] + bottom
+    high = path[:, 2] + top
+    left, right = path[:, :2] + side, path[:, :2] - side
+    corners = np.stack([np.column_stack([right, low]), np.column_stack([right, high]), np.column_stack([left, high]), np.column_stack([left, low])], axis=1)
+    quads = [np.stack([corners[:-1, k], corners[1:, k], corners[1:, k + 1], corners[:-1, k + 1]], axis=1) for k in range(3)]
+    quads += [corners[:1, ::-1], corners[-1:]]
+    faces = np.concatenate(quads)
+    return np.concatenate([faces[:, [0, 1, 2]], faces[:, [0, 2, 3]]])
 
 
 def write_parts(path: Path, parts: Iterable[Part]) -> int:

@@ -1,13 +1,13 @@
 """Suelo, calles, puentes y río a partir de OSM y del MDT. No usa datos del Catastro."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any, NamedTuple
 
 import numpy as np
 import shapely
 from numpy.typing import NDArray
 
-from .mesh import SNAP_M, Array, Part, boundary_edges, drape, parapet, skirt, tiles
+from .mesh import SNAP_M, Array, Part, boundary_edges, cut, drape, meet, parapet, skirt, tiles
 from .osm import Bridge, Road
 from .terrain import Grid, ground_heights, water_level
 
@@ -20,6 +20,11 @@ PARAPET_M = 1.0
 RIVER_BED_M = 1.5
 UNDER_DECK_CLEARANCE_M = 1.5
 WATER_CELL_M = 50.0
+
+
+# Un canto a esta distancia del tablero es suyo: la acera va algo más alta que la calzada.
+DECK_EDGE_M = 0.3
+JOINT_M = 0.3
 
 
 class Regions(NamedTuple):
@@ -42,8 +47,11 @@ def fill_islands(paved: Any) -> Any:
     return shapely.union_all([paved, *(hole for hole in holes if hole.area < MIN_ISLAND_M2)])
 
 
-def partition(area: Any, roads: Iterable[Road], bridges: Iterable[Bridge], water: Any) -> Regions:
-    paved = _snap(fill_islands(shapely.union_all([r.line.buffer(r.width / 2, cap_style="round") for r in roads])))
+def partition(area: Any, roads: Iterable[Road], bridges: Iterable[Bridge], water: Any, extra_road: Any = None, footway: Any = None) -> Regions:
+    streets = [r.line.buffer(r.width / 2, cap_style="round") for r in roads] + ([] if extra_road is None else [extra_road])
+    paved = _snap(fill_islands(shapely.union_all(streets)))
+    if footway is not None:
+        paved = cut(paved, _snap(footway))
     deck = _snap(shapely.union_all([b.deck for b in bridges])).intersection(area, grid_size=SNAP_M)
     river = _snap(water).intersection(area, grid_size=SNAP_M)
     dry = area.difference(shapely.union_all([river, deck], grid_size=SNAP_M), grid_size=SNAP_M)
@@ -77,9 +85,11 @@ class SurfaceHeights(NamedTuple):
 
     ground: Grid
     bridges: list[Bridge]
+    adjust: Callable[[Array, Array, Array], Array] | None = None
 
     def on_ground(self, xs: Array, ys: Array) -> Array:
-        return self.ground.sample(xs, ys)
+        z = self.ground.sample(xs, ys)
+        return z if self.adjust is None else self.adjust(xs, ys, z)
 
     def on_deck(self, xs: Array, ys: Array) -> Array:
         """Recta entre los dos extremos del puente; junto a tierra coincide con el suelo."""
@@ -123,32 +133,53 @@ def _is_deck_edge(edges: Array, deck: Any, heights: SurfaceHeights) -> NDArray[n
     return result
 
 
-def ground_parts(regions: Regions, heights: SurfaceHeights, level: float, area: Any) -> list[Part]:
+def without_joints(edges: Array, road: Any, heights: SurfaceHeights) -> Array:
+    """Quita los bordes del tablero en los que la calle sigue a la misma altura: ahí no hay canto ni pretil."""
+    if road.is_empty or len(edges) == 0:
+        return edges
+    xs, ys, _ = edges.mean(axis=1).T
+    touching = shapely.distance(shapely.points(xs, ys), road) < 0.05
+    level = np.abs(heights.on_deck(xs, ys) - heights.on_ground(xs, ys)) < JOINT_M
+    return edges[~(touching & level)]
+
+
+def ground_parts(regions: Regions, heights: SurfaceHeights, level: float, area: Any, extra: Sequence[Any] = (), modelled: Any = None, under: Any = None, walk: Callable[[Array, Array], Array] | None = None) -> list[Part]:
+    """`extra` son capas con su propia altura; `modelled`, el tablero que se modela aparte y `under`, la altura del suelo bajo él. `walk` es la cota de las aceras."""
     parts: list[Part] = []
     surfaces = []
     layers = (
         ("Calle", "Calle", regions.road, heights.on_ground),
-        ("Suelo", "Suelo", regions.land, heights.on_ground),
+        ("Suelo", "Suelo", regions.land, walk or heights.on_ground),
         ("PuenteCalle", "Calle", regions.deck_road, heights.on_deck),
         ("PuenteAcera", "Suelo", regions.deck_side, heights.on_deck),
+        *extra,
     )
     grid = tiles(area.bounds)
     for name, material, region, height in layers:
         for c, r, box in grid:
-            triangles = drape(region.intersection(box, grid_size=SNAP_M), height)
+            triangles = drape(meet(region, box), height)
             surfaces.append(triangles)
             parts.append(Part(f"SM_{name}_{c}_{r}".replace("-", "m"), material, triangles))
 
     edges = boundary_edges(np.concatenate(surfaces))
     deck = shapely.union_all([regions.deck_road, regions.deck_side], grid_size=SNAP_M)
+    if modelled is not None:
+        middle = edges.mean(axis=1)
+        own = (shapely.distance(shapely.points(middle[:, :2]), modelled) < 0.05) & (np.abs(middle[:, 2] - heights.on_deck(middle[:, 0], middle[:, 1])) < DECK_EDGE_M)
+        edges = edges[~own]
     on_deck = _is_deck_edge(edges, deck, heights)
     bank = edges[~on_deck]
-    sides = edges[on_deck]
+    sides = without_joints(edges[on_deck], regions.road, heights)
+    hidden = deck
+    if modelled is not None:
+        hidden = cut(hidden, modelled)
     parts.append(Part("SM_Orillas", "Muro", skirt(bank, np.full((len(bank), 2), level - RIVER_BED_M))))
     parts.append(Part("SM_PuenteCantos", "Muro", skirt(sides, sides[..., 2] - DECK_THICKNESS_M)))
     parts.append(Part("SM_PuentePretiles", "Muro", parapet(sides, PARAPET_M)))
-    parts.append(Part("SM_PuenteBase", "Muro", _deck_underside(deck, heights)))
-    parts.append(Part("SM_BajoPuente", "Suelo", _under_deck(deck, regions.water, heights)))
+    parts.append(Part("SM_PuenteBase", "Muro", _deck_underside(hidden, heights)))
+    parts.append(Part("SM_BajoPuente", "Suelo", _under_deck(hidden, regions.water, heights)))
+    if modelled is not None and under is not None:
+        parts.append(Part("SM_BajoTriana", "Muelle", drape(cut(modelled, regions.water), under)))
     parts.append(Part("SM_Rio", "Agua", drape(regions.water, lambda xs, ys: np.full_like(xs, level), WATER_CELL_M)))
     return parts
 
@@ -161,7 +192,7 @@ def _deck_underside(deck: Any, heights: SurfaceHeights) -> Array:
 
 def _under_deck(deck: Any, water: Any, heights: SurfaceHeights) -> Array:
     """Tierra que queda debajo de un puente, solo donde hay hueco para verla."""
-    triangles = drape(deck.difference(water, grid_size=SNAP_M), heights.on_ground)
+    triangles = drape(cut(deck, water), heights.on_ground)
     if len(triangles) == 0:
         return triangles
     clearance = heights.on_deck(triangles[..., 0], triangles[..., 1]) - triangles[..., 2]
