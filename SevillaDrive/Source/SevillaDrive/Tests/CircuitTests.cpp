@@ -50,7 +50,7 @@ bool FCreditsTest::RunTest(const FString& Parameters)
 		Text += Line;
 		Text += TEXT("\n");
 	}
-	for (const TCHAR* Required : { TEXT("© colaboradores de OpenStreetMap"), TEXT("ODbL"), TEXT("MDT05 PNOA-LiDAR"), TEXT("CC-BY 4.0 scne.es"), TEXT("Dirección General del Catastro") })
+	for (const TCHAR* Required : { TEXT("© colaboradores de OpenStreetMap"), TEXT("ODbL"), TEXT("MDT05 PNOA-LiDAR"), TEXT("MDS normalizado, LiDAR PNOA"), TEXT("CC-BY 4.0 scne.es"), TEXT("Dirección General del Catastro"), TEXT("Servicio de Parques y Jardines. IDE.Sevilla. Ayuntamiento de Sevilla"), TEXT("CC BY-NC 4.0"), TEXT("Gerencia de Urbanismo de Sevilla") })
 	{
 		TestTrue(FString::Printf(TEXT("Los créditos incluyen '%s'"), Required), Text.Contains(Required));
 	}

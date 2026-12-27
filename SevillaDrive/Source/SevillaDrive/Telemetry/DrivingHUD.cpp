@@ -175,11 +175,14 @@ void ADrivingHUD::DrawNotice(float Scale)
 void ADrivingHUD::DrawCredits(float Scale)
 {
 	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.85f), 0.0f, 0.0f, Canvas->SizeX, Canvas->SizeY);
-	float Y = 120.0f * Scale;
-	for (const TCHAR* Line : Credits::Lines())
+	const auto& Lines = Credits::Lines();
+	const float Margin = 60.0f * Scale;
+	const float Step = FMath::Min(34.0f * Scale, (Canvas->SizeY - 2.0f * Margin) / FMath::Max(1, Lines.Num()));
+	float Y = Margin;
+	for (const TCHAR* Line : Lines)
 	{
 		DrawText(Line, TextColor, 200.0f * Scale, Y, GEngine->GetMediumFont(), 1.6f * Scale);
-		Y += 34.0f * Scale;
+		Y += Step;
 	}
 }
 

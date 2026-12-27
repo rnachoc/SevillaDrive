@@ -125,7 +125,8 @@ def build_glass(name: str, tint: list[float]) -> unreal.Material:
     return material
 
 
-def import_mesh(name: str, materials: dict[str, unreal.Material], folder: str = CAR_MESHES, nanite: bool = True) -> unreal.StaticMesh:
+def import_mesh(name: str, materials: dict[str, unreal.Material], folder: str = CAR_MESHES, nanite: bool = True, data: str = DATA,
+                fallback: float = FALLBACK_TRIANGLES, shape: unreal.NaniteShapePreservation = unreal.NaniteShapePreservation.NONE, resident_kb: int = 0) -> unreal.StaticMesh:
     options = unreal.FbxImportUI()
     options.set_editor_property("automated_import_should_detect_type", False)
     options.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_STATIC_MESH)
@@ -135,11 +136,11 @@ def import_mesh(name: str, materials: dict[str, unreal.Material], folder: str = 
     mesh_options.set_editor_property("combine_meshes", True)
     mesh_options.set_editor_property("auto_generate_collision", False)
     mesh_options.set_editor_property("generate_lightmap_u_vs", False)
-    mesh_options.set_editor_property("build_nanite", nanite)
+    mesh_options.set_editor_property("build_nanite", False)
     mesh_options.set_editor_property("remove_degenerates", False)
     mesh_options.set_editor_property("normal_import_method", unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
 
-    source = os.path.join(DATA, f"{name}.fbx")
+    source = os.path.join(data, f"{name}.fbx")
     path = f"{folder}/{name}"
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         # Se importa de cero: reimportar pide el origen, que se borra al guardar. build_car vuelve a enlazar la malla.
@@ -160,7 +161,9 @@ def import_mesh(name: str, materials: dict[str, unreal.Material], folder: str = 
     settings.set_editor_property("enabled", nanite)
     settings.set_editor_property("position_precision", NANITE_POSITION_PRECISION)
     settings.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
-    settings.set_editor_property("fallback_percent_triangles", FALLBACK_TRIANGLES)
+    settings.set_editor_property("fallback_percent_triangles", fallback)
+    settings.set_editor_property("shape_preservation", shape)
+    settings.set_editor_property("target_minimum_residency_in_kb", resident_kb)
     mesh.set_editor_property("nanite_settings", settings)
     unreal.SevillaCarBuilder.forget_import_source(mesh)
     box = mesh.get_bounding_box()

@@ -15,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from build_test_track import MATERIALS, Track, assets, constant_material, load, save
+from build_test_track import Track, assets, save
+from street_materials import build_materials
+from street_scene import MARK, fingerprint, import_pieces, place_bridge, place_street, place_trees, read_kit, sunset
 
 DATA = os.path.join(HERE, "..", "geo", "data", "out")
 MESHES = "/Game/Sevilla/Meshes"
@@ -23,34 +25,33 @@ MAP_PATH = "/Game/Maps/Sevilla"
 CM_TO_M = 0.01
 START_HEIGHT_M = 0.6
 FALL_DEPTH_M = 15.0
-SHARP_MATERIALS = ["Muro", "Edificio"]
+SMOOTH_MATERIALS = {"Calle", "Suelo", "Acera", "Tierra", "Cesped", "Albero", "Muelle", "CarrilBici", "Pintura", "Agua"}
+NO_COLLISION = ("SM_Rio", "SM_Marcas")
 
 
-def build_materials() -> dict[str, unreal.MaterialInterface]:
-    physical = load(f"{MATERIALS}/PM_Asphalt")
-    colors = {
-        "Suelo": ((0.30, 0.27, 0.22), 0.9),
-        "Muro": ((0.38, 0.35, 0.30), 0.9),
-        "Agua": ((0.02, 0.07, 0.07), 0.15),
-        "Edificio": ((0.62, 0.56, 0.46), 0.85),
-    }
-    materials = {name: constant_material(f"M_Blockout{name}", *look) for name, look in colors.items()}
-    for material in materials.values():
-        material.set_editor_property("phys_material", physical)
-        save(material)
-    return {"Calle": load(f"{MATERIALS}/M_TestAsphalt"), **materials}
+def unchanged(mark: str) -> list[unreal.StaticMesh]:
+    """Mallas ya importadas del mismo archivo, si están todas. La etiqueta acaba en cuántas eran."""
+    found = [mesh for mesh in map(assets.load_asset, assets.list_assets(MESHES, recursive=True)) if assets.get_metadata_tag(mesh, MARK).startswith(mark)]
+    return found if found and assets.get_metadata_tag(found[0], MARK) == f"{mark}:{len(found)}" else []
 
 
 def import_meshes(materials: dict[str, unreal.MaterialInterface]) -> list[unreal.StaticMesh]:
+    sharp = [name for name in materials if name not in SMOOTH_MATERIALS]
     meshes: list[unreal.StaticMesh] = []
     for name in ("ground", "buildings"):
         path = os.path.normpath(os.path.join(DATA, f"{name}.svq"))
-        imported = unreal.SevillaMeshImporter.import_meshes(path, MESHES, materials, SHARP_MATERIALS)
+        nanite = name != "ground"
+        mark = fingerprint(path, sharp, nanite)
+        if ready := unchanged(mark):
+            meshes.extend(ready)
+            continue
+        imported = unreal.SevillaMeshImporter.import_meshes(path, MESHES, materials, sharp, nanite)
         if not imported:
             raise RuntimeError(f"No se pudo importar {path}")
+        for mesh in imported:
+            assets.set_metadata_tag(mesh, MARK, f"{mark}:{len(imported)}")
+            save(mesh)
         meshes.extend(imported)
-    for mesh in meshes:
-        save(mesh)
     return meshes
 
 
@@ -66,7 +67,7 @@ def place_meshes(track: Track, meshes: list[unreal.StaticMesh]) -> None:
         actor = track.spawn(unreal.StaticMeshActor, label=mesh.get_name())
         component = actor.static_mesh_component
         component.set_static_mesh(mesh)
-        if mesh.get_name() == "SM_Rio":
+        if mesh.get_name().startswith(NO_COLLISION):
             component.set_collision_profile_name("NoCollision")
 
 
@@ -79,7 +80,7 @@ def place_route(track: Track, circuit: dict) -> None:
     track.spawn(unreal.PlayerStart, start.x * CM_TO_M, start.y * CM_TO_M, start.z * CM_TO_M + START_HEIGHT_M, yaw, label="Salida")
 
 
-def build_map(meshes: list[unreal.StaticMesh], circuit: dict) -> None:
+def build_map(meshes: list[unreal.StaticMesh], pieces: dict[str, unreal.StaticMesh], kit: dict, materials: dict[str, unreal.MaterialInterface], circuit: dict) -> int:
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     exists = assets.does_asset_exist(MAP_PATH)
     if not (levels.load_level(MAP_PATH) if exists else levels.new_level(MAP_PATH)):
@@ -88,20 +89,25 @@ def build_map(meshes: list[unreal.StaticMesh], circuit: dict) -> None:
     track.clear()
     place_meshes(track, meshes)
     place_route(track, circuit)
-    track.lighting()
+    total = place_street(track, kit, pieces, materials) + place_trees(track, pieces, materials)
+    place_bridge(track, kit, pieces, materials)
+    sunset(track)
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     world.get_world_settings().set_editor_property("kill_z", circuit["water_level_cm"] - FALL_DEPTH_M / CM_TO_M)
     if not levels.save_current_level():
         raise RuntimeError("No se pudo guardar el mapa")
+    return total
 
 
 def main() -> None:
     with open(os.path.join(DATA, "circuit.json"), encoding="utf-8") as file:
         circuit = json.load(file)
-    meshes = import_meshes(build_materials())
-    build_map(meshes, circuit)
+    kit = read_kit()
+    materials = build_materials(kit["looks"])
+    meshes, pieces = import_meshes(materials), import_pieces(kit, materials)
+    total = build_map(meshes, pieces, kit, materials, circuit)
     delete_stale_meshes(meshes)
-    unreal.log(f"Mapa de Sevilla generado con {len(meshes)} mallas")
+    unreal.log(f"Mapa de Sevilla generado con {len(meshes)} mallas y {total} piezas")
 
 
 if __name__ == "__main__":

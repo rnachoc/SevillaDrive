@@ -1,4 +1,5 @@
 #include "SevillaMeshImporter.h"
+#include "PlanarUV.h"
 #include "SvqFile.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/StaticMesh.h"
@@ -14,21 +15,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogSevillaImport, Log, All);
 
 namespace
 {
-	constexpr float CmToM = 0.01f;
 	/** Paso de 1/8 cm, igual en todas las mallas para que las losetas vecinas encajen. */
 	constexpr int32 NanitePositionPrecision = 3;
-
-	/** Coordenadas de textura en metros, proyectadas según hacia dónde mira la cara. */
-	FVector2f PlanarUV(const FVector3f& Position, const FVector3f& Normal)
-	{
-		const FVector3f Meters = Position * CmToM;
-		const FVector3f Size = Normal.GetAbs();
-		if (Size.Z >= Size.X && Size.Z >= Size.Y)
-		{
-			return FVector2f(Meters.X, Meters.Y);
-		}
-		return Size.X > Size.Y ? FVector2f(Meters.Y, -Meters.Z) : FVector2f(Meters.X, -Meters.Z);
-	}
 
 	FMeshDescription MakeMeshDescription(const FSvqPart& Part, bool bSharpEdges)
 	{
@@ -59,7 +47,7 @@ namespace
 			{
 				const uint32 Vertex = Triangle[Corner];
 				Corners[Corner] = Mesh.CreateVertexInstance(FVertexID(static_cast<int32>(Vertex)));
-				UVs.Set(Corners[Corner], 0, PlanarUV(Part.Vertices[Vertex], Normal));
+				UVs.Set(Corners[Corner], 0, SevillaUV::Planar(Part.Vertices[Vertex], Normal));
 			}
 			Mesh.CreateTriangle(Group, Corners);
 		}
@@ -86,7 +74,7 @@ namespace
 		return Mesh;
 	}
 
-	void ApplySettings(UStaticMesh& Mesh)
+	void ApplySettings(UStaticMesh& Mesh, bool bNanite)
 	{
 		FMeshBuildSettings& Build = Mesh.GetSourceModel(0).BuildSettings;
 		Build.bRecomputeNormals = false;
@@ -97,7 +85,7 @@ namespace
 		Build.bRemoveDegenerates = false;
 
 		FMeshNaniteSettings Nanite = Mesh.GetNaniteSettings();
-		Nanite.bEnabled = true;
+		Nanite.bEnabled = bNanite;
 		Nanite.PositionPrecision = NanitePositionPrecision;
 		Nanite.FallbackTarget = ENaniteFallbackTarget::PercentTriangles;
 		Nanite.FallbackPercentTriangles = 1.0f;
@@ -137,7 +125,7 @@ namespace
 	}
 }
 
-TArray<UStaticMesh*> USevillaMeshImporter::ImportMeshes(const FString& FilePath, const FString& Folder, const TMap<FString, UMaterialInterface*>& Materials, const TArray<FString>& SharpMaterials)
+TArray<UStaticMesh*> USevillaMeshImporter::ImportMeshes(const FString& FilePath, const FString& Folder, const TMap<FString, UMaterialInterface*>& Materials, const TArray<FString>& SharpMaterials, bool bNanite)
 {
 	TArray<FSvqPart> Parts;
 	if (!LoadParts(FilePath, Materials, Parts))
@@ -153,7 +141,7 @@ TArray<UStaticMesh*> USevillaMeshImporter::ImportMeshes(const FString& FilePath,
 		const FName Slot(*Part.Material);
 		Mesh->SetNumSourceModels(1);
 		Mesh->SetStaticMaterials({ FStaticMaterial(Materials.FindRef(Part.Material), Slot, Slot) });
-		ApplySettings(*Mesh);
+		ApplySettings(*Mesh, bNanite);
 		Mesh->CreateMeshDescription(0, MakeMeshDescription(Part, SharpMaterials.Contains(Part.Material)));
 		Mesh->CommitMeshDescription(0);
 		Meshes.Add(Mesh);
