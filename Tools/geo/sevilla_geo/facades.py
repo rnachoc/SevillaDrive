@@ -256,6 +256,11 @@ def storeys(base: float, top: float, floors: int) -> Storeys:
     return Storeys((base, *(base + unit * (GROUND_STOREY + k) for k in range(count - 1))), top)
 
 
+def paint_line(plan: Storeys, painted: int) -> float:
+    """Cota hasta la que sube el color de la planta baja."""
+    return plan.levels[painted] - 0.25 if len(plan.levels) > painted else plan.top
+
+
 def hole(bay: Bay) -> Any:
     """Contorno del hueco en el muro; los de medio punto coinciden con los de Blender."""
     size = OPENINGS[bay.kind]
@@ -525,7 +530,7 @@ def building(facade: Facade, item: Building, face: Front, style: Look, skyline: 
         # Lo que tapa otro volumen de la finca no se construye: cruzaría los interiores de los comercios.
         low = float(ground.min()) - FOUNDATION_M
         solid = [*holes, *skyline.hidden(edge, item.parcel, low), *(hole(Bay("Tienda", u, base)) for u in taken)]
-        split = plan.levels[1] - 0.25 if len(plan.levels) > 1 else plan.top
+        split = paint_line(plan, style.painted)
         lower = f"Revoco{style.base}" if style.base and (main or wing) else f"Revoco{style.wall}"
         facade.mesh(lower, flat_wall(edge, low, split, solid))
         facade.mesh(f"Revoco{style.wall}", flat_wall(edge, split, plan.top, solid))

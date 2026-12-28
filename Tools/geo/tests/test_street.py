@@ -241,3 +241,10 @@ def test_parking_bays_leave_a_lane_wide_carriageway() -> None:
 
 def test_a_look_can_correct_the_number_of_storeys() -> None:
     assert looks.SEEN["4221016"].levels == len(looks.SEEN["4221016"].floors) + 1
+
+
+def test_the_ground_colour_can_reach_the_first_floor() -> None:
+    plan = facades.storeys(0.0, 10.0, 3)
+    assert facades.paint_line(plan, 1) == pytest.approx(plan.levels[1] - 0.25)
+    assert facades.paint_line(plan, 2) == pytest.approx(plan.levels[2] - 0.25)
+    assert facades.paint_line(plan, 3) == plan.top

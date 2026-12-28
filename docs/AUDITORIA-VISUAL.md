@@ -53,7 +53,7 @@ Los catorce problemas de la tabla están tratados y revisados en Unreal. Medicio
 Lo que sigue por debajo del objetivo:
 
 - Las casas a más de 25–48 m del circuito, según la calle, siguen siendo volúmenes con ventanas en el material.
-- Parte de las fachadas sigue siendo estimada, sobre todo en la mitad sur de Betis. El reparto por tramos está en `docs/FIDELIDAD.md`.
+- Parte de las fachadas sigue siendo estimada: en Betis, sobre todo los nº 40, 41, 47 a 55 y las casas del lado del río. El reparto por tramos está en `docs/FIDELIDAD.md`.
 - El borde de la calzada queda ondulado en algunos cruces, donde faltan líneas de bordillo en la cartografía.
 
 ### Fase 3.1

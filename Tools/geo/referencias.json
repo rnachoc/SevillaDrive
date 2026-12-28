@@ -1066,5 +1066,81 @@
    "Mastil",
    "MastilRojo"
   ]
+ },
+ {
+  "titulo": "Calle Betis (3012654169)",
+  "url": "https://www.flickr.com/photos/67928981@N00/3012654169/",
+  "autor": "Paco Abato",
+  "licencia": "CC BY-SA 2.0",
+  "url_licencia": "https://creativecommons.org/licenses/by-sa/2.0",
+  "fecha": "2005-01-13",
+  "consulta": "2026-12-28",
+  "tramo": "Calle Betis",
+  "documenta": "Frente sur de Betis desde el aire: color, vanos altos, plantas y remates. La planta baja queda tapada en casi todas",
+  "fincas": [
+   "4616001",
+   "4616002",
+   "4616003",
+   "4616004",
+   "4616005",
+   "4616006",
+   "4616007",
+   "4616008",
+   "4616009",
+   "4616010",
+   "4616011",
+   "4516204",
+   "4516203"
+  ],
+  "piezas": []
+ },
+ {
+  "titulo": "Seville (Spain) (49854017988)",
+  "url": "https://www.flickr.com/photos/91124353@N05/49854017988/",
+  "autor": "José Antonio Cardoso Lagares",
+  "licencia": "CC BY 2.0",
+  "url_licencia": "https://creativecommons.org/licenses/by/2.0",
+  "fecha": "2018-05-22",
+  "consulta": "2026-12-28",
+  "tramo": "Calle Betis",
+  "documenta": "Betis 46, 45, 44 y 43: color, vanos, rejas, balcones y remates",
+  "fincas": [
+   "4517107",
+   "4517106",
+   "4517105",
+   "4517104"
+  ],
+  "piezas": []
+ },
+ {
+  "titulo": "Seville (Spain) (49818050197)",
+  "url": "https://www.flickr.com/photos/91124353@N05/49818050197/",
+  "autor": "José Antonio Cardoso Lagares",
+  "licencia": "CC BY 2.0",
+  "url_licencia": "https://creativecommons.org/licenses/by/2.0",
+  "fecha": "2017-03-30",
+  "consulta": "2026-12-28",
+  "tramo": "Calle Betis",
+  "documenta": "Betis 35 y 34: cochera, balcones, terraza y perinolas",
+  "fincas": [
+   "4418306",
+   "4418305"
+  ],
+  "piezas": []
+ },
+ {
+  "titulo": "Seville (Spain) (49817206293)",
+  "url": "https://www.flickr.com/photos/91124353@N05/49817206293/",
+  "autor": "José Antonio Cardoso Lagares",
+  "licencia": "CC BY 2.0",
+  "url_licencia": "https://creativecommons.org/licenses/by/2.0",
+  "fecha": "2017-03-30",
+  "consulta": "2026-12-28",
+  "tramo": "Calle Betis",
+  "documenta": "Betis 30: huecos rebajados, carpintería oscura y balcones",
+  "fincas": [
+   "4418301"
+  ],
+  "piezas": []
  }
 ]

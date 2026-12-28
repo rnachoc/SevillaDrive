@@ -29,17 +29,38 @@ class Look(NamedTuple):
     frieze: str = ""
     # Plantas que se ven en la foto cuando no son las del Catastro, que cuenta las entreplantas.
     levels: int = 0
+    # Plantas pintadas con el color de `base`, contando la baja.
+    painted: int = 1
 
 
 SEEN: dict[str, Look] = {
+    # Betis sur, de Plaza de Cuba al nº 56: fotos aéreas de 2005. Plantas y anchos comprobados con el Catastro.
+    "4616011": Look("Amarillo", "Blanco", "Blanca", "TTPT", ("VVVV", "VVVV"), "pretil", "Ladrillo"),
+    "4616010": Look("Rosa", "Blanco", "Madera", "PT", ("BB", "VV"), "teja"),
+    "4616009": Look("Blanco", "Ladrillo", "Madera", "TTPTT", ("VBBBV", "VAAAV"), "pretil", "Ladrillo"),
+    "4616008": Look("Blanco", "Crema", "Verde", "TPT", ("BBB", "OOO"), "remates"),
+    "4616007": Look("Amarillo", "Blanco", "Blanca", "TPT", ("BBB", "VVVVV"), "teja"),
+    "4616006": Look("Crema", "Blanco", "Verde", "PR", ("VV",), "teja"),
+    "4616005": Look("Crema", "Granate", "Granate", "RP", ("BB",), "teja"),
+    "4616004": Look("Blanco", "Blanco", "Madera", "TPT", ("VBV", "BBB", "VBV", "AAAAA"), "teja"),
+    "4616003": Look("Amarillo", "Blanco", "Blanca", "TPT", ("VVV", "VVV", "VVV")),
+    "4616002": Look("Blanco", "Blanco", "Blanca", "TPT", ("VV", "AAAAA"), "baranda", "", "Celeste", painted=2),
+    "4616001": Look("Blanco", "Crema", "Verde", "RPR", ("VBV", "VVVV"), "teja"),
+    "4516204": Look("Blanco", "Albero", "Madera", "RRPR", ("CCCC",)),
+    "4516203": Look("Albero", "Ocre", "Madera", "TPT", ("BBB", "BBB", "BBB", "V.V"), "teja"),
+    # Betis 46 a 43: foto de 2018 con los números de portal a la vista.
+    "4517107": Look("Blanco", "Blanco", "Verde", "RP", ("BB", "BB"), "perinolas", "", "", "Azulejo"),
+    "4517106": Look("Celeste", "Blanco", "Blanca", "G", ("M",), "baranda"),
+    "4517105": Look("Granate", "Amarillo", "Negra", "G", ("B",), "baranda"),
+    "4517104": Look("Crema", "Granate", "Madera", "RPR", ("RBR", "AAAAA"), "baranda"),
     "4418308": Look("Blanco", "Albero", "Verde", "TPT", ("BBB", "BBB")),
     "4418307": Look("Blanco", "Albero", "Verde", "PT", ("CC", "OO"), "teja"),
-    "4418306": Look("Celeste", "Blanco", "Azul", "GP", ("CC", "OO"), "remates"),
-    "4418305": Look("Blanco", "Albero", "Madera", "TPT", ("BBB", "VVV"), "baranda"),
+    "4418306": Look("Celeste", "Blanco", "Azul", "G", ("CC", "OO"), "remates"),
+    "4418305": Look("Blanco", "Albero", "Madera", "RPR", ("BBB", "B.."), "perinolas"),
     "4418304": Look("Blanco", "Ladrillo", "Blanca", "TTPT", ("CCCC", "CCCC"), "baranda", "Ladrillo"),
     "4418303": Look("Blanco", "Ladrillo", "Verde", "PT", ("BB", "OO"), "baranda", "Ladrillo", "Ladrillo"),
     "4418302": Look("Crema", "Ladrillo", "Madera", "TTPTT", ("BBBBB", "BBBBB"), "baranda", "Ladrillo"),
-    "4418301": Look("Granate", "Blanco", "Blanca", "TPTT", ("OOOO", "AAAA"), "pretil", "Blanco"),
+    "4418301": Look("Granate", "Blanco", "Negra", "RPRR", ("OOOO", "OOOO")),
     "4419014": Look("Albero", "Granate", "Blanca", "TTPT", ("CVVC", "CVVC")),
     "4419012": Look("Blanco", "Granate", "Granate", "TPTT", ("BVVB", "BVVB", "BVVB"), "baranda"),
     "4419011": Look("Crema", "Blanco", "Verde", "TPT", ("BBB", "BBB"), "pretil", "", "Verde"),
@@ -108,6 +129,9 @@ SEEN: dict[str, Look] = {
     "4613201": Look("Crema", "Blanco", "Blanca", "TTTTPTTTT", ("VZZZZZZZV",)),
     "4714001": Look("Gris", "Blanco", "Negra", "TTTTPTTTT", ("ZZZZZVZZZZ",)),
 }
+# Fincas vistas desde el aire: los árboles o los tejados tapan su planta baja, que es estimada.
+HIDDEN_GROUND = frozenset({*(f"46160{k:02}" for k in range(2, 12)), "4516203"})
+GROUND_PIECES = {"Portal", "Reja", "Garaje"}
 # Pinturas habituales en las fotos generales de la calle, con su frecuencia aproximada.
 PAINTS = (("Blanco", "Albero"), ("Blanco", "Albero"), ("Blanco", "Albero"), ("Blanco", "Granate"), ("Blanco", "Gris"), ("Albero", "Blanco"), ("Crema", "Blanco"), ("Celeste", "Blanco"), ("Amarillo", "Blanco"), ("Rosa", "Blanco"))
 # Bloques de pisos de los años sesenta y setenta: ladrillo visto o pintura clara y ventanas seguidas.

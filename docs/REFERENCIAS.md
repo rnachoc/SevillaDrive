@@ -1,6 +1,6 @@
 # Referencias fotográficas
 
-Generado con `python -m sevilla_geo.fidelity` desde `Tools/geo/referencias.json`. Todas son de Wikimedia Commons, consultadas el 27-12-2026.
+Generado con `python -m sevilla_geo.fidelity` desde `Tools/geo/referencias.json`. Son de Wikimedia Commons y de Flickr, consultadas el 27 y el 28-12-2026.
 
 **Uso hecho:** solo consulta visual, para anotar colores, vanos, adornos y modelos de mobiliario. Ninguna se ha usado como textura ni como recurso del juego. Ninguna se copia en el repositorio.
 
@@ -72,3 +72,7 @@ Google Maps, Street View y Google Earth no se han usado. Mapillary pide una cuen
 | Paseo de Colón | [La Torre del Oro. Sevilla](<https://commons.wikimedia.org/wiki/File:La_Torre_del_Oro._Sevilla.jpg>) | Roberto Chamoso G | [CC BY-SA 3.0 es](https://creativecommons.org/licenses/by-sa/3.0/es/deed.en) | 2011-08-13 | Torre del Oro: cuerpos y huecos | Sí | Solo compartiendo igual |
 | Paseo de Colón | [Cumbre Torre del Oro](<https://commons.wikimedia.org/wiki/File:Cumbre_Torre_del_Oro.jpg>) | Gzzz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 2019-10-17 | Torre del Oro: cuerpo superior y cúpula | Sí | Solo compartiendo igual |
 | Paseo de Colón | [Sevilla-Torre del Oro y el Teatro de la Maestranza-20110915-09132](<https://commons.wikimedia.org/wiki/File:Sevilla-Torre_del_Oro_y_el_Teatro_de_la_Maestranza-20110915-09132.jpg>) | Daniel Villafruela | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | 2011-09-15 | Diez mástiles del muelle, palmeras y arbolado junto a la Torre del Oro | Sí | Solo compartiendo igual |
+| Calle Betis | [Calle Betis (3012654169)](<https://www.flickr.com/photos/67928981@N00/3012654169/>) | Paco Abato | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | 2005-01-13 | Frente sur de Betis desde el aire: color, vanos altos, plantas y remates. La planta baja queda tapada en casi todas | Sí | Solo compartiendo igual |
+| Calle Betis | [Seville (Spain) (49854017988)](<https://www.flickr.com/photos/91124353@N05/49854017988/>) | José Antonio Cardoso Lagares | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 2018-05-22 | Betis 46, 45, 44 y 43: color, vanos, rejas, balcones y remates | Sí | Sí, con atribución |
+| Calle Betis | [Seville (Spain) (49818050197)](<https://www.flickr.com/photos/91124353@N05/49818050197/>) | José Antonio Cardoso Lagares | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 2017-03-30 | Betis 35 y 34: cochera, balcones, terraza y perinolas | Sí | Sí, con atribución |
+| Calle Betis | [Seville (Spain) (49817206293)](<https://www.flickr.com/photos/91124353@N05/49817206293/>) | José Antonio Cardoso Lagares | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 2017-03-30 | Betis 30: huecos rebajados, carpintería oscura y balcones | Sí | Sí, con atribución |

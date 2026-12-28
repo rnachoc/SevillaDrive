@@ -30,13 +30,13 @@ Estas capturas y la del coche de lado son del juego empaquetado. Las dos siguien
 
 ### Qué es fiel y qué no
 
-Cada elemento a menos de 48 m de la ruta está clasificado, 13.364 en total:
+Cada elemento a menos de 48 m de la ruta está clasificado, 13.606 en total:
 
 | Clase | Por elemento | Media por grupos |
 |---|---|---|
-| A. Documentado con una foto libre o un documento | 45 % | 30 % |
-| B. Situado o medido con datos geográficos | 17 % | 42 % |
-| C. Estimado o inventado, como todos los comercios | 38 % | 27 % |
+| A. Documentado con una foto libre o un documento | 51 % | 31 % |
+| B. Situado o medido con datos geográficos | 17 % | 45 % |
+| C. Estimado o inventado, como todos los comercios | 32 % | 24 % |
 
 - [Fidelidad por tramo y por tipo de elemento](docs/FIDELIDAD.md), con lo que falta por documentar.
 - [Diez comparativas con fotos reales](docs/COMPARATIVAS.md) y sus diferencias, pendientes de revisión.
@@ -127,19 +127,19 @@ En un Ryzen 5 5500 con RTX 4060 de 8 GB y 32 GB de RAM, con la build Development
 
 A 1920×1080 con TSR y resolución interna al 67 %. «p99» es el percentil 99.
 
-| Medida | Pista, 3 min | Pista, 10 min | Sevilla, mejor vuelta | Sevilla, peor vuelta | Límite |
+| Medida | Pista, 3 min | Pista, 10 min | Sevilla, segunda vuelta | Sevilla, primer arranque | Límite |
 |---|---|---|---|---|---|
-| fps medios | 104,7 | 107,5 | 79,7 | 75,4 | 60 |
-| fps, 1 % más lento | sin medir | sin medir | 59,1 | **42,2** | 45 |
-| Fotograma, p99 | 14,0 ms | 14,1 ms | 15,8 ms | **19,2 ms** | 16,6 ms |
-| GPU, p99 | 7,3 ms | 7,3 ms | 13,7 ms | **14,7 ms** | 14 ms |
-| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,7 ms | 3,7 ms | 8 ms |
-| Tirón máximo | **99 ms** | **882 ms** | 24 ms | **120 ms** | 50 ms |
-| RAM al terminar | 1,4 GB | 1,4 GB | 2,1 GB | 2,1 GB | 12 GB |
+| fps medios | 104,7 | 107,5 | 78,1 | 73,1 | 60 |
+| fps, 1 % más lento | sin medir | sin medir | 49,8 | **25,3** | 45 |
+| Fotograma, p99 | 14,0 ms | 14,1 ms | **16,9 ms** | **25,0 ms** | 16,6 ms |
+| GPU, p99 | 7,3 ms | 7,3 ms | **15,2 ms** | **14,1 ms** | 14 ms |
+| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,5 ms | 5,3 ms | 8 ms |
+| Tirón máximo | **99 ms** | **882 ms** | 41 ms | **170 ms** | 50 ms |
+| RAM al terminar | 1,4 GB | 1,4 GB | 2,1 GB | 2,0 GB | 12 GB |
 
-Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual, son la mejor y la peor de cuatro vueltas. El primer arranque tras instalar puede dar un tirón de 80 a 140 ms.
+Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual, son las dos vueltas medidas con él. El primer arranque tras instalar da tirones de hasta 170 ms durante los primeros segundos.
 
-El juego usa unos 4,2 GB de VRAM en Sevilla. En negrita, lo que no cumple su límite. Los tirones de la pista son casos aislados. En Sevilla, solo una de las cuatro vueltas cumple todos los límites. La causa sigue sin aclarar en ambos casos.
+El juego usa unos 4,7 GB de VRAM en Sevilla. En negrita, lo que no cumple su límite. Los tirones de la pista son casos aislados. En Sevilla, ninguna de las dos vueltas cumple todos los límites; con el mapa anterior los cumplió una de cuatro. La causa sigue sin aclarar en ambos casos.
 
 ### Conducción
 
@@ -234,7 +234,7 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 103 tests de los datos, 203 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
+Son 105 tests de los datos, 203 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest

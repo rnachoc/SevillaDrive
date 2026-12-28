@@ -31,7 +31,8 @@ Los márgenes marcados con ± son estimaciones a partir de la escala o la resolu
 
 | Tramo | Confianza | Motivo |
 |---|---|---|
-| Las 74 parcelas de `SEEN` en `looks.py`: Betis, Altozano, Plaza de Cuba, Paseo de Colón y la esquina de Reyes Católicos | Media: color, número de vanos, plantas, remate y balcones se han anotado de las fotos | Las fotos son de años distintos y alguna fachada se ha repintado; el dibujo de cada pieza es de un juego común |
+| Las 85 parcelas de `SEEN` en `looks.py`: Betis, Altozano, Plaza de Cuba, Paseo de Colón y la esquina de Reyes Católicos | Media: color, número de vanos, plantas, remate y balcones se han anotado de las fotos | Las fotos son de años distintos y alguna fachada se ha repintado; el dibujo de cada pieza es de un juego común |
+| De ellas, Betis sur: del nº 56 a Plaza de Cuba | Baja a media: color, vanos altos, plantas y remate salen de una foto aérea de 2005 a 1024 px. En once de las trece la planta baja no se ve y es estimada | Han podido repintarse o reformarse desde 2005 |
 | Resto de fachadas a los lados del circuito | Baja: huella, plantas y altura reales; reparto y color estimados | No hay foto libre que las enseñe |
 | Resto de la ciudad | Ventanas y colores inventados sobre volúmenes reales | Fuera del tramo |
 

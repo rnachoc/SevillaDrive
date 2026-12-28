@@ -35,7 +35,8 @@ OSM y Catastro no se combinan en ningún archivo. La ortofoto solo se usa para c
 Solo se han mirado para describir formas y colores: ninguna imagen se copia en texturas ni en el repositorio. Las medidas y su confianza están en `docs/BETIS.md`.
 
 - J. Guichot, [«Reseña histórico-descriptiva del puente de hierro de Sevilla»](https://archive.org/details/HHAZ64310), 1852, dominio público: medidas del Puente de Triana.
-- Fotografías de fachadas, puente, plazas, mobiliario y Torre del Oro, todas de Wikimedia Commons: título, autor, licencia y qué documenta cada una, en [`docs/REFERENCIAS.md`](../../docs/REFERENCIAS.md).
+- Fotografías de fachadas, puente, plazas, mobiliario y Torre del Oro, de Wikimedia Commons y Flickr: título, autor, licencia y qué documenta cada una, en [`docs/REFERENCIAS.md`](../../docs/REFERENCIAS.md).
 - Mapillary: no se ha usado, porque pide una cuenta.
+- Flickr: consultado el 28-12-2026 con su buscador y con Openverse, solo licencias CC BY y CC BY-SA. Cuatro fotos documentan Betis nº 30, 34, 35, 43 a 46, 56 y 58 a 68. Las series de Paseo de Colón, Altozano y Reyes Católicos no enseñan ninguna fachada pendiente.
 - Panoramax y KartaView: consultados el 28-12-2026. Entre los dos hay siete fotos en la zona, y las seis de Panoramax no enseñan fachadas del circuito.
 - Google Maps y Google Earth: no se han usado.

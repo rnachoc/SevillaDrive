@@ -15,7 +15,7 @@ import shapely
 import shapely.ops
 from numpy.typing import NDArray
 
-from . import catastro, facades, terrain, trees
+from . import catastro, facades, looks, terrain, trees
 from .config import GEO_DIR, OUT_DIR, RAW_DIR
 
 DOCS = GEO_DIR.parents[1] / "docs"
@@ -91,6 +91,8 @@ def facade_items(pieces: Mapping[str, Sequence], homes: Sequence[Any], owners: S
         near = tree.nearest(shapely.points(points))
         for (x, y), k in zip(points, near):
             known = piece in ("TorreOro", "PuertaPrincipe") or owners[k][:7] in documented
+            if owners[k][:7] in looks.HIDDEN_GROUND and piece.split("|")[0] in looks.GROUND_PIECES:
+                known = False
             result.append(Item(group or invented, x, y, "A" if group and known else "C"))
     return result
 
@@ -187,7 +189,7 @@ def report(table: Mapping[int, Mapping[str, Counter[str]]], parts: Sequence[Segm
 
 def register(references: Sequence[Mapping[str, Any]]) -> str:
     """Tabla de fotografías consultadas."""
-    lines = ["# Referencias fotográficas", "", "Generado con `python -m sevilla_geo.fidelity` desde `Tools/geo/referencias.json`. Todas son de Wikimedia Commons, consultadas el 27-12-2026.", "",
+    lines = ["# Referencias fotográficas", "", "Generado con `python -m sevilla_geo.fidelity` desde `Tools/geo/referencias.json`. Son de Wikimedia Commons y de Flickr, consultadas el 27 y el 28-12-2026.", "",
              "**Uso hecho:** solo consulta visual, para anotar colores, vanos, adornos y modelos de mobiliario. Ninguna se ha usado como textura ni como recurso del juego. Ninguna se copia en el repositorio.", "",
              "**Uso que permite cada licencia:** CC0, cualquiera. CC BY, cualquiera con atribución. CC BY-SA, cualquiera con atribución y compartiendo la obra derivada con la misma licencia: por eso no se usan como textura.", "",
              "Google Maps, Street View y Google Earth no se han usado. Mapillary pide una cuenta para su API y tampoco se ha usado.", "", "| Lugar | Fotografía | Autor | Licencia | Fecha de la foto | Qué documenta | Referencia | Textura o recurso |", "|---|---|---|---|---|---|---|---|"]

@@ -43,5 +43,12 @@ def test_every_drawn_facade_has_a_reference_with_licence() -> None:
     rows = json.loads(fidelity.REFERENCES.read_text(encoding="utf-8"))
 
     assert {parcel for row in rows for parcel in row["fincas"]} == set(looks.SEEN)
-    assert all(row["autor"] and row["licencia"].startswith("CC") and row["url"].startswith("https://commons.wikimedia.org/") for row in rows)
+    assert all(row["autor"] and row["licencia"].startswith("CC") and row["url"].startswith(("https://commons.wikimedia.org/", "https://www.flickr.com/photos/")) for row in rows)
     assert {piece for row in rows for piece in row["piezas"]} >= set(fidelity.SEEN_MODELS)
+
+
+def test_a_ground_floor_no_photo_shows_is_estimated() -> None:
+    home = shapely.box(0, -10, 10, 0)
+    found = fidelity.facade_items({"Reja|Blanco|Verde": [[500, 100, 0, 0]], "Balcon|Blanco|Verde": [[500, 100, 0, 0]]}, [home], ["4616004TG3441N"], {"4616004"})
+
+    assert [i.grade for i in found] == ["C", "A"]
