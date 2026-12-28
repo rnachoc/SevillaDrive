@@ -12,7 +12,7 @@ import shapely
 
 from . import betis, catastro, facades, fixtures, ground, marks, municipal, osm, streets, terrain, trees
 from .config import AREA, ORIGIN, OUT_DIR, RAW_DIR
-from .download import GREEN_FILE
+from .download import FURNITURE_FILE, GREEN_FILE
 from .mesh import M_TO_CM, Part, cut, meet, write_parts
 
 LOG = logging.getLogger(__name__)
@@ -48,6 +48,10 @@ MODELLED_PARCELS = {"4220103"}
 # Torre del Oro: la modela Blender, con su puerta hacia el paseo.
 TOWER_PARCEL = "4818004"
 TOWER_DOOR = 32.3
+# Cuerpo central de la plaza de toros: extremos de su fachada, según el Catastro. Lo modela Blender.
+BULLRING_PARCEL = "4621014"
+BULLRING_FRONT = np.array([(-16.7, 281.6), (-5.2, 267.4)])
+BULLRING_DEPTH_M = 8.0
 # El MDT se hunde bajo la torre: su cota se lee en la acera, a esta distancia del centro por el lado de la puerta.
 TOWER_FOOTWAY_M = 13.0
 
@@ -129,11 +133,24 @@ def build_ground() -> str:
     grove, planted = plant(symbols, regions, walk)
     write_places(OUT_DIR / "trees.json", grove)
     site = fixtures.Site(regions.road, shapely.union_all([own, regions.deck_road, regions.deck_side]), regions.water, heights.on_ground, walk)
-    urban = fixtures.places(symbols, roads, data, shapely.multipoints(spots), circuit, site) | {"BarandillaPaseo": fixtures.rails(lines[fixtures.RAIL], circuit, site)}
+    urban = fixtures.places(symbols, roads, data, shapely.multipoints(spots), circuit, site) | fixtures.split_rails(fixtures.rails(lines[fixtures.RAIL], circuit, site))
+    urban |= fixtures.amenities(osm.tagged(json.loads((RAW_DIR / FURNITURE_FILE).read_text(encoding="utf-8"))), roads, data, circuit, site)
     write_places(OUT_DIR / "urban.json", urban | greenery(surfaces, layers, grove, circuit, heights, walk))
     (OUT_DIR / "bridge.json").write_text(json.dumps(bridge_frame(heights, level)), encoding="utf-8")
     write_circuit(circuit, regions, heights, level)
     return f"suelo: {count} mallas, puentes: {[b.name for b in bridges]}, circuito: {circuit.length:.0f} m, árboles: {sum(map(len, grove.values()))} de {planted}"
+
+
+def bullring(dtm: terrain.Grid) -> tuple[betis.Place, shapely.Polygon]:
+    """Sitio de la Puerta del Príncipe y planta del cuerpo que ocupa."""
+    a, b = BULLRING_FRONT
+    along = (b - a) / np.linalg.norm(b - a)
+    outward = np.array([along[1], -along[0]])
+    middle = (a + b) / 2
+    base = dtm.sample(*(middle + outward)[:, None])
+    yaw = float(np.degrees(np.arctan2(outward[1], outward[0])))
+    body = shapely.Polygon([a + outward, b + outward, b - outward * (BULLRING_DEPTH_M + 0.5), a - outward * (BULLRING_DEPTH_M + 0.5)])
+    return betis.Place(round(float(middle[0]), 3), round(float(middle[1]), 3), round(float(base[0]), 3), round(yaw, 2)), body
 
 
 def build_buildings() -> str:
@@ -143,13 +160,15 @@ def build_buildings() -> str:
     center = shapely.union_all([b.footprint for b in everything if b.parcel[:7] == TOWER_PARCEL]).centroid
     dtm = terrain.load(RAW_DIR / "mdt05.asc")
     heights = catastro.Heights(dtm, catastro.load_surface(RAW_DIR / "mdsn_e025.tif"))
+    gate, body = bullring(dtm)
+    buildings = [b for b in buildings if b.parcel[:7] != BULLRING_PARCEL or b.footprint.intersection(body).area < 0.6 * b.footprint.area]
     detailed, rest = facades.select(buildings)
     parts, places = facades.facade_parts(detailed, buildings, heights)
     count = write_parts(OUT_DIR / "buildings.svq", [*catastro.building_parts(rest, heights), *parts])
     way = np.radians(TOWER_DOOR)
     base = dtm.sample(np.array([center.x + TOWER_FOOTWAY_M * np.cos(way)]), np.array([center.y + TOWER_FOOTWAY_M * np.sin(way)]))
     tower = betis.Place(round(center.x, 3), round(center.y, 3), round(float(base[0]), 3), TOWER_DOOR)
-    write_places(OUT_DIR / "facades.json", places | {"TorreOro": [tower]})
+    write_places(OUT_DIR / "facades.json", places | {"TorreOro": [tower], "PuertaPrincipe": [gate]})
     return f"edificios: {len(buildings)} volúmenes en {count} mallas, {len(detailed)} con fachada y {sum(map(len, places.values()))} piezas; {sum(heights.measured(b) is not None for b in buildings)} con altura LiDAR"
 
 

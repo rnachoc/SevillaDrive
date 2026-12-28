@@ -35,6 +35,8 @@ WMS_URL = "https://www.ign.es/wms-inspire/pnoa-ma"
 TREES_URL = "https://services1.arcgis.com/hcmP7kr0Cx3AcTJk/arcgis/rest/services"
 TREE_PAGE_ROWS = 2000
 GREEN_FILE = "osm_verde.json"
+FURNITURE_FILE = "osm_mobiliario.json"
+FURNITURE_TAGS = {"amenity": "recycling|waste_disposal|bicycle_rental|bicycle_parking", "shop": "kiosk", "building": "kiosk", "highway": "bus_stop"}
 GREEN_TAGS = {"leisure": "park|garden", "landuse": "grass|flowerbed|village_green|recreation_ground", "natural": "scrub|shrubbery|grassland|wood"}
 
 
@@ -48,13 +50,15 @@ class Source(NamedTuple):
 
 
 def osm_sources(area: Box) -> list[Source]:
-    """Viario y agua, y aparte las zonas verdes."""
+    """Viario y agua, y aparte las zonas verdes y el mobiliario."""
     to_wgs84 = Transformer.from_crs(EPSG, 4326, always_xy=True)
     west, south, east, north = to_wgs84.transform_bounds(*area)
     box = f"{south:.6f},{west:.6f},{north:.6f},{east:.6f}"
     wanted = {"osm.json": ('way["highway"]', 'way["natural"="water"]', 'relation["natural"="water"]', 'way["man_made"="bridge"]', 'relation["man_made"="bridge"]'),
               GREEN_FILE: tuple(f'{kind}["{key}"~"^({values})$"]' for key, values in GREEN_TAGS.items() for kind in ("way", "relation"))}
-    return [Source(file, "OpenStreetMap", OVERPASS_URL, 4326, b"{", urlencode({"data": f"[out:json][timeout:120];({''.join(f'{part}({box});' for part in parts)});(._;>;);out body;"}).encode()) for file, parts in wanted.items()]
+    query = lambda parts, output: urlencode({"data": f"[out:json][timeout:120];({''.join(f'{part}({box});' for part in parts)});{output}"}).encode()
+    furniture = tuple(f'nwr["{key}"~"^({values})$"]' for key, values in FURNITURE_TAGS.items())
+    return [*(Source(file, "OpenStreetMap", OVERPASS_URL, 4326, b"{", query(parts, "(._;>;);out body;")) for file, parts in wanted.items()), Source(FURNITURE_FILE, "OpenStreetMap", OVERPASS_URL, 4326, b"{", query(furniture, "out center tags;"))]
 
 
 def terrain_source(area: Box) -> Source:

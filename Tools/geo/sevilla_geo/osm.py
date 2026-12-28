@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, NamedTuple
 
+import numpy as np
 import shapely
 from pyproj import Transformer
 from shapely.geometry import LineString, MultiPolygon, Polygon
@@ -77,6 +78,14 @@ def parse(document: dict[str, Any]) -> OsmData:
 
 def load(path: Path) -> OsmData:
     return parse(json.loads(path.read_text(encoding="utf-8")))
+
+
+def tagged(document: dict[str, Any]) -> list[tuple[Any, Tags]]:
+    """Centro y etiquetas de cada elemento de una consulta pedida con `out center`."""
+    elements = [e for e in document["elements"] if "tags" in e]
+    spots = [e.get("center", e) for e in elements]
+    xs, ys = Transformer.from_crs(4326, EPSG, always_xy=True).transform([s["lon"] for s in spots], [s["lat"] for s in spots])
+    return [(np.array([x - ORIGIN[0], y - ORIGIN[1]]), e["tags"]) for x, y, e in zip(xs, ys, elements)]
 
 
 def road_width(tags: Tags) -> float:

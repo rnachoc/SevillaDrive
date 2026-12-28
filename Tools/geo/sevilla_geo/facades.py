@@ -11,10 +11,10 @@ from typing import Any, NamedTuple
 import numpy as np
 import shapely
 
-from . import fittings
+from . import fittings, shops
 from .betis import KERB_M, Place, Street
 from .catastro import FOUNDATION_M, Building, Heights
-from .looks import BLOCK_FLOORS, KINDS, LONG_BALCONY, Look, look
+from .looks import BLOCK_FLOORS, CROWNS, KINDS, LONG, Look, look
 from .mesh import TILE_M, Array, Part, box_sweep, lift, triangulate
 
 
@@ -48,14 +48,24 @@ LANTERN_STEP_M = 14.0
 # Lo que puede retranquearse un lado y seguir siendo la fachada principal.
 FRONT_DEPTH_M = 2.5
 FACING = 0.7
+# Separación mínima a otro edificio para que un lado dé a la calle, y hasta dónde se ve desde ella.
+STREET_GAP_M = 1.5
+SIGHT_M = 70.0
+STREET_BAY_M = 3.0
+# Una fachada más estrecha que esto es un chaflán: manda el lado más largo de la parcela.
+NARROW_M = 4.0
 SIDE_BAY_M = 3.6
 MIN_STOREY_M = 2.85
 GROUND_STOREY = 1.12
+# Lo que sobresale un balcón corrido, un mirador o una terraza del centro de su último hueco.
+LONG_REACH_M = {"Corrido": 0.85, "Mirador": 1.05, "Terraza": 1.35}
 END_GAP_M = 0.12
 POST_M = 2.4
-# Género de cada rótulo de Tools/blender/build_street.py: 0 botellas, 1 loza, 2 y 3 cajas sobre madera o sobre pared clara.
-WARES = (0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 2, 2, 2, 3, 3, 2, 3, 3, 2, 0, 0, 3, 3, 3, 2, 2, 2)
+# Altura del rótulo de un comercio sobre su umbral.
+SIGN_Z_M = 2.72
 AWNINGS = ("Verde", "Rojo", "Crudo")
+# Pieza entre los pilares de la azotea y si estos llevan perinola.
+ROOF_RAILS = {"baranda": ("BarandaAzotea", False), "perinolas": ("BarandaAzotea", True), "balaustrada": ("Balaustrada", True)}
 
 
 class Opening(NamedTuple):
@@ -75,7 +85,13 @@ OPENINGS = {
     "Balconera": Opening(1.0, 2.35, 0.0),
     "ArcoVentana": Opening(1.0, 2.2, 0.35),
     "ArcoBalcon": Opening(1.0, 2.45, 0.0),
+    "ArcoGaleria": Opening(1.9, 2.35, 0.0),
+    "Corredera": Opening(2.1, 2.2, 0.0),
 }
+# Altura sobre el suelo de la planta a la que va lo que corona un hueco.
+CROWN_Z = {"Fronton": 2.72, "Tejadillo": 2.60}
+TERRACE_AWNINGS = ("Verde", "Naranja", "Crudo", "Naranja")
+FRIEZE_M = 0.42
 
 
 class Edge(NamedTuple):
@@ -111,16 +127,47 @@ def edges(footprint: Any) -> list[Edge]:
     return result
 
 
+# Separación mínima entre comercios del mismo plano y coseno desde el que dos fachadas miran al mismo lado.
+SHOP_GAP_M, ALIGNED = 2.5, 0.9
+# A qué distancia se mira si otro volumen tapa un lado, y holgura de las habitaciones de los comercios.
+COVER_GAP_M, COVER_TOP_M, ROOM_SLACK_M = 0.15, 0.1, 0.06
+
+
 class Skyline:
     """Altura de los edificios de alrededor, para no abrir huecos en las medianeras."""
 
     def __init__(self, buildings: Sequence[Building], heights: Heights) -> None:
         self.tree = shapely.STRtree([b.footprint for b in buildings])
         self.tops = np.array([heights.top(b) for b in buildings])
+        self.parcels = np.array([b.parcel for b in buildings])
+        self.buildings = buildings
 
     def top(self, points: Array) -> float:
         _, found = self.tree.query(shapely.points(points), predicate="intersects")
         return float(self.tops[found].max()) if len(found) else -np.inf
+
+    def hidden(self, edge: Edge, parcel: str, low: float) -> list[Any]:
+        """Trozos del lado, como polígonos (u, z), que tapan otros volúmenes de la misma finca.
+
+        Se compara con el contorno simplificado, que es el que se construye: con la huella original un edificio se taparía a sí mismo.
+        """
+        line = shapely.LineString(edge.at([0.0, edge.length], COVER_GAP_M))
+        found = [i for i in self.tree.query(line, predicate="intersects") if self.parcels[i] == parcel]
+        parts = [(p, self.tops[i]) for i in found for p in shapely.get_parts(line.intersection(outline(self.buildings[i]))) if p.length > 0]
+        spans = [(np.sort((shapely.get_coordinates(p) - edge.start) @ edge.along), top) for p, top in parts]
+        return [shapely.box(u[0], low - 1.0, u[-1], top - COVER_TOP_M) for u, top in spans]
+
+    def clear(self, edge: Edge, parcel: str = "") -> bool:
+        """Si casi todo el lado está libre de otros edificios a ras de calle. Los de `parcel` no cuentan."""
+        marks = shapely.points(edge.at(np.array([0.2, 0.5, 0.8]) * edge.length, STREET_GAP_M))
+        found = self.tree.query(marks, predicate="intersects")
+        return len(set(found[0][self.parcels[found[1]] != parcel] if parcel else found[0])) < 2
+
+    def sees(self, edge: Edge, target: Array, parcel: str) -> bool:
+        """Si desde el lado se ve un punto de la calle, sin edificios en medio."""
+        sight = shapely.LineString([edge.at(edge.length / 2, STREET_GAP_M), target])
+        found = self.tree.query(sight, predicate="crosses")
+        return not (self.parcels[found] != parcel).any() and float(edge.outward @ (target - edge.start)) > 0
 
 
 class Facade:
@@ -129,7 +176,8 @@ class Facade:
     def __init__(self) -> None:
         self.meshes: dict[tuple[str, int, int], list[Array]] = defaultdict(list)
         self.places: dict[str, list[Place]] = defaultdict(list)
-        self.shops: list[tuple[str, Place, Place]] = []
+        self.shops: list[shops.Shop] = []
+        self.rooms: list[shapely.Polygon] = []
 
     def mesh(self, material: str, triangles: Array) -> None:
         if len(triangles):
@@ -145,15 +193,22 @@ class Facade:
     def place(self, piece: str, edge: Edge, u: float, z: float, out: float = 0.0, scale: float = 1.0) -> None:
         self.places[piece].append(self.spot(edge, u, z, out, scale))
 
+    def shop(self, edge: Edge, u: float, base: float, style: Look, footprint: Any, modern: bool) -> None:
+        space, plan = shops.widest(edge, u, footprint, self.rooms)
+        if plan is not None:
+            self.rooms.append(plan)
+        self.shops.append(shops.Shop(f"{style.trim}|{style.wood}", self.spot(edge, u, base), self.spot(edge, u, base + SIGN_Z_M, 0.03), modern, space))
+
+    def stalls(self, edge: Edge) -> list[float]:
+        """Posición a lo largo del lado de los comercios que ya hay en su mismo plano, sean del volumen que sean."""
+        middle, reach = edge.at(edge.length / 2), edge.length / 2 + SHOP_GAP_M
+        near = [s.place for s in self.shops if abs(s.place.x - middle[0]) < reach and abs(s.place.y - middle[1]) < reach]
+        aligned = [np.array([p.x, p.y]) - edge.start for p in near if np.cos(np.radians(p.yaw) - np.arctan2(edge.outward[1], edge.outward[0])) > ALIGNED]
+        return [float(v @ edge.along) for v in aligned if abs(v @ edge.outward) < SHOP_GAP_M / 2]
+
     def name_shops(self) -> None:
-        """Da a cada tienda el rótulo que queda más lejos de otro igual, y el género que le corresponde."""
-        used: list[list[tuple[float, float]]] = [[] for _ in WARES]
-        for key, shop, board in self.shops:
-            gaps = [min((np.hypot(shop.x - x, shop.y - y) for x, y in spots), default=np.inf) for spots in used]
-            sign = int(np.argmax(gaps))
-            used[sign].append((shop.x, shop.y))
-            self.places[f"{key}|{WARES[sign]}"].append(shop)
-            self.places[f"Rotulo{sign}"].append(board)
+        for key, place in shops.assign(self.shops):
+            self.places[key].append(place)
 
     def parts(self) -> list[Part]:
         return [Part(f"SM_Fachada_{m}_{c}_{r}".replace("-", "m"), m, np.concatenate(self.meshes[m, c, r])) for m, c, r in sorted(self.meshes)]
@@ -178,7 +233,12 @@ class Bay(NamedTuple):
     kind: str
     u: float
     base: float
-    long: bool = False
+    long: str = ""
+    crown: str = ""
+
+
+def bay(letter: str, u: float, level: float) -> Bay:
+    return Bay(KINDS[letter], u, level, LONG.get(letter, ""), CROWNS.get(letter, ""))
 
 
 class Storeys(NamedTuple):
@@ -207,11 +267,12 @@ def hole(bay: Bay) -> Any:
 
 
 class Front(NamedTuple):
-    """Fachada principal de una parcela, repartida en uno o varios lados."""
+    """Fachada principal de una parcela, repartida en uno o varios lados, y los otros lados que se ven desde la calle."""
 
-    offsets: dict[tuple[float, float], tuple[float, bool]]
+    offsets: dict[tuple[float, float], float]
     width: float
     old: bool = True
+    wings: frozenset[tuple[float, float]] = frozenset()
 
 
 def axis_of(parts: Sequence[Building]) -> Axis:
@@ -229,45 +290,93 @@ def outline(item: Building) -> Any:
     return shapely.make_valid(item.footprint.simplify(SIMPLIFY_M))
 
 
-def front(parts: Sequence[Building]) -> Front:
-    """Lados que miran a la calle, con el avance de cada uno y si va al revés que la calle."""
-    axis, found = axis_of(parts), []
-    for edge in (e for item in parts for e in edges(outline(item)) if e.length > 0.5):
+def _visible(edge: Edge, skyline: Skyline, parcel: str) -> bool:
+    middle = shapely.Point(edge.at(edge.length / 2))
+    spots = [np.array(axis.line.interpolate(axis.line.project(middle)).coords[0]) for axis in AXES if axis.line.distance(middle) < SIGHT_M]
+    return any(skyline.sees(edge, spot, parcel) for spot in spots)
+
+
+class Side(NamedTuple):
+    """Lado que se ve desde la calle: distancia al eje, avance de izquierda a derecha y si llega hasta el suelo."""
+
+    edge: Edge
+    distance: float
+    s: float
+    facing: bool
+    low: bool
+
+
+def street_sides(parts: Sequence[Building], skyline: Skyline, axis: Axis) -> list[Side]:
+    found = []
+    for item, edge in ((item, e) for item in parts for e in edges(outline(item)) if e.length > 0.5):
+        if not skyline.clear(edge, item.parcel):
+            continue
         middle = shapely.Point(edge.at(edge.length / 2))
         s = axis.line.project(middle)
-        nearest = np.array(axis.line.interpolate(s).coords[0])
+        nearest, ahead, behind = (np.array(axis.line.interpolate(np.clip(s + d, 0.0, axis.line.length)).coords[0]) for d in (0.0, 1.0, -1.0))
         way = nearest - np.array(middle.coords[0])
         distance = float(np.linalg.norm(way))
-        if distance < axis.reach and float(edge.outward @ way) > FACING * distance:
-            ahead = np.array(axis.line.interpolate(min(s + 1.0, axis.line.length)).coords[0]) - np.array(axis.line.interpolate(max(s - 1.0, 0.0)).coords[0])
-            found.append((distance, s, bool(edge.along @ ahead < 0), edge))
-    if not found:
-        return Front({}, 0.0, axis.old)
-    limit = min(row[0] for row in found if row[3].length > MIN_EDGE_M or len(found) == 1) + FRONT_DEPTH_M if any(row[3].length > MIN_EDGE_M for row in found) else np.inf
+        facing = distance < axis.reach and float(edge.outward @ way) > FACING * distance and skyline.sees(edge, nearest, item.parcel)
+        if facing or (edge.length > MIN_EDGE_M and _visible(edge, skyline, item.parcel)):
+            found.append(Side(edge, distance, s - edge.length / 2 if edge.along @ (ahead - behind) >= 0 else -s - edge.length / 2, facing, skyline.clear(edge)))
+    return found
+
+
+def front(parts: Sequence[Building], skyline: Skyline) -> Front:
+    """Lados que dan a la calle principal, con el avance de cada uno de izquierda a derecha según se miran."""
+    axis = axis_of(parts)
+    sides = street_sides(parts, skyline, axis)
+    low = [side for side in sides if side.low]
+    faces = [side for side in low if side.facing]
+    long = [side.distance for side in faces if side.edge.length > MIN_EDGE_M]
+    faces = [side for side in faces if not long or side.distance <= min(long) + FRONT_DEPTH_M]
+    widest = max(low, key=lambda side: side.edge.length, default=None)
+    if widest and sum(side.edge.length for side in faces) < min(NARROW_M, widest.edge.length):
+        faces = [widest]
     offsets, width = {}, 0.0
-    for _, _, reverse, edge in sorted((row for row in found if row[0] <= limit), key=lambda row: row[1]):
-        offsets[_key(edge)] = (width, reverse)
-        width += edge.length
-    return Front(offsets, width, axis.old)
+    for side in sorted(faces, key=lambda side: side.s):
+        offsets[_key(side.edge)] = width
+        width += side.edge.length
+    if faces:
+        start, depth = min(side.s for side in faces), min(side.distance for side in faces) + FRONT_DEPTH_M
+        # Plantas algo retranqueadas sobre la misma fachada: siguen el reparto de abajo.
+        offsets |= {_key(side.edge): max(side.s - start, 0.0) for side in sides if side.facing and not side.low and side.distance <= depth}
+    return Front(offsets, width, axis.old, frozenset(_key(side.edge) for side in sides if side.edge.length > MIN_EDGE_M and _key(side.edge) not in offsets))
+
+
+def rows(style: Look, plan: Storeys) -> list[tuple[str, float]]:
+    """Reparto y cota de cada planta; la última anotada se repite hacia arriba."""
+    return list(zip((style.ground, *style.floors, *style.floors[-1:] * 9), plan.levels))
 
 
 def front_bays(edge: Edge, face: Front, style: Look, plan: Storeys) -> list[Bay]:
     """Huecos anotados que caen en este lado, planta a planta."""
-    offset, reverse = face.offsets[_key(edge)]
+    offset = face.offsets[_key(edge)]
     bays = []
-    for pattern, level in zip((style.ground, *style.floors, *style.floors[-1:] * 9), plan.levels):
+    for pattern, level in rows(style, plan):
         for index, letter in enumerate(pattern):
             if letter == ".":
                 continue
-            kind = KINDS[letter]
             u = (index + 0.5) * face.width / len(pattern) - offset
-            if not 0.0 <= u <= edge.length:
-                continue
-            reach = OPENINGS[kind].width / 2 + END_GAP_M
-            if edge.length < 2 * reach:
-                continue
-            u = float(np.clip(u, reach, edge.length - reach))
-            bays.append(Bay(kind, edge.length - u if reverse else u, level, letter == LONG_BALCONY))
+            reach = OPENINGS[KINDS[letter]].width / 2 + END_GAP_M
+            if 0.0 <= u <= edge.length and edge.length >= 2 * reach:
+                bays.append(bay(letter, float(np.clip(u, reach, edge.length - reach)), level))
+    return bays
+
+
+def wing_bays(edge: Edge, face: Front, style: Look, plan: Storeys) -> list[Bay]:
+    """Repite el reparto de la fachada principal en otro lado que da a la calle, sin más portales."""
+    bays = []
+    for pattern, level in rows(style, plan):
+        pitch = face.width / len(pattern) if face.width else STREET_BAY_M
+        count = max(1, round(edge.length / pitch))
+        for index in range(count):
+            letter = pattern[index % len(pattern)]
+            if letter in "PG":
+                letter = "T" if "T" in pattern else "R"
+            u = (index + 0.5) * edge.length / count
+            if letter != "." and min(u, edge.length - u, edge.length / count / 2) > OPENINGS[KINDS[letter]].width / 2 + 0.05:
+                bays.append(bay(letter, u, level))
     return bays
 
 
@@ -285,21 +394,39 @@ def open_bays(edge: Edge, bays: Sequence[Bay], skyline: Skyline) -> list[Bay]:
     return [b for b in bays if max(skyline.top(np.array([edge.at(b.u, d)])) for d in PROBES_M) < b.base + 0.5]
 
 
-def dress(facade: Facade, edge: Edge, bays: Sequence[Bay], style: Look, random: np.random.Generator) -> None:
+def spaced(bays: Sequence[Bay], taken: Sequence[float]) -> list[Bay]:
+    """Quita los comercios que se montarían sobre otro."""
+    result, used = [], list(taken)
+    for item in bays:
+        if item.kind == "Tienda":
+            if any(abs(item.u - u) < SHOP_GAP_M for u in used):
+                continue
+            used.append(item.u)
+        result.append(item)
+    return result
+
+
+def dress(facade: Facade, edge: Edge, bays: Sequence[Bay], style: Look, random: np.random.Generator, footprint: Any, modern: bool) -> None:
     """Coloca las piezas de cada hueco: carpintería, balcones, rótulos, toldos y macetas."""
-    for kind, u, base, _ in bays:
+    canvas = TERRACE_AWNINGS[random.integers(len(TERRACE_AWNINGS))]
+    for kind, u, base, long, top in bays:
         key = f"{kind}|{style.trim}|{style.wood}"
         if kind == "Tienda":
-            facade.shops.append((key, facade.spot(edge, u, base + OPENINGS[kind].sill), facade.spot(edge, u, base + 2.72, 0.03)))
+            facade.shop(edge, u, base, style, footprint, modern)
             if random.random() < 0.55:
                 facade.place(f"Toldo|{AWNINGS[random.integers(len(AWNINGS))]}", edge, u, base + 2.66, 0.03)
             continue
         facade.place(key, edge, u, base + OPENINGS[kind].sill)
         if kind in ("Balcon", "ArcoBalcon") and random.random() < 0.4:
             facade.place("Maceta", edge, u + float(random.uniform(-0.45, 0.45)), base + 0.04, 0.32, float(random.uniform(0.8, 1.2)))
-    for level in sorted({b.base for b in bays if b.long}):
-        for low, high in runs(sorted(b.u for b in bays if b.long and b.base == level)):
-            long_balcony(facade, edge, max(low - 0.85, 0.05), min(high + 0.85, edge.length - 0.05), level, style.trim)
+        if top:
+            facade.place(f"{top}|{style.trim}", edge, u, base + CROWN_Z[top])
+        if long == "Terraza" and random.random() < 0.4:
+            facade.place(f"ToldoTerraza|{canvas}", edge, u, base)
+    for piece, level in sorted({(b.long, b.base) for b in bays if b.long}):
+        reach = LONG_REACH_M[piece]
+        for low, high in runs(sorted(b.u for b in bays if b.long == piece and b.base == level)):
+            long_balcony(facade, edge, max(low - reach, 0.05), min(high + reach, edge.length - 0.05), level, style.trim, piece)
 
 
 def runs(places: Sequence[float], gap: float = 4.5) -> list[tuple[float, float]]:
@@ -313,13 +440,13 @@ def runs(places: Sequence[float], gap: float = 4.5) -> list[tuple[float, float]]
     return result
 
 
-def long_balcony(facade: Facade, edge: Edge, low: float, high: float, level: float, trim: str) -> None:
+def long_balcony(facade: Facade, edge: Edge, low: float, high: float, level: float, trim: str, piece: str) -> None:
     count = max(1, round(high - low))
     step = (high - low) / count
     for k in range(count):
-        facade.place(f"Corrido|{trim}", edge, low + (k + 0.5) * step, level, 0.0, step)
+        facade.place(f"{piece}|{trim}", edge, low + (k + 0.5) * step, level, 0.0, step)
     for u in (low, high):
-        facade.place(f"CorridoLado|{trim}", edge, u, level)
+        facade.place(f"{piece}Lado|{trim}", edge, u, level)
 
 
 def box(edge: Edge, u: tuple[float, float], z: tuple[float, float], out: float) -> Array:
@@ -339,12 +466,15 @@ def crown(facade: Facade, edge: Edge, top: float, style: Look) -> None:
         for k in range(tiles):
             facade.place("Alero", edge, (k + 0.5) * edge.length / tiles, top + 0.03, 0.0, edge.length / tiles)
         return
-    if style.roof == "baranda":
+    if style.roof in ROOF_RAILS:
+        rail, finials = ROOF_RAILS[style.roof]
         for k in range(count + 1):
             u = float(np.clip(k * step, 0.17, max(edge.length - 0.17, 0.17)))
             facade.mesh(trim, box(edge, (u - 0.16, u + 0.16), (top, top + 1.12), 0.02))
+            if finials:
+                facade.place(f"Remate|{style.trim}", edge, u, top + 1.12, -0.08)
         for k in range(count):
-            facade.place("BarandaAzotea", edge, (k + 0.5) * step, top + 0.03, -0.10, step / 2)
+            facade.place(rail if rail == "BarandaAzotea" else f"{rail}|{style.trim}", edge, (k + 0.5) * step, top + 0.03, -0.10, step / 2)
         return
     facade.mesh(f"Revoco{style.wall}", strip(edge, 0.2, -0.1, top, top + PARAPET_M))
     facade.mesh(trim, strip(edge, 0.30, -0.08, top + PARAPET_M, top + PARAPET_M + 0.08))
@@ -359,6 +489,9 @@ def dress_wall(facade: Facade, edge: Edge, plan: Storeys, holes: Sequence[Any], 
     facade.mesh("Granito" if style.base else trim, flat_wall(edge, base - 1.0, base + PLINTH_M, holes, 0.03))
     for level in plan.levels[1:]:
         facade.mesh(trim, strip(edge, 0.09, 0.02, level - 0.30, level - 0.20))
+    if style.frieze:
+        for level in (*plan.levels[2:], plan.top):
+            facade.mesh(style.frieze, flat_wall(edge, level - 0.34 - FRIEZE_M, level - 0.34, holes, 0.02))
     if style.corners and edge.length > 3.0:
         for u in (0.0, edge.length - 0.42):
             facade.mesh(f"Revoco{style.corners}", box(edge, (u, u + 0.42), (base, plan.top - 0.24), 0.05))
@@ -368,7 +501,7 @@ def dress_wall(facade: Facade, edge: Edge, plan: Storeys, holes: Sequence[Any], 
         facade.place("FarolMural", edge, (index + 0.5) * LANTERN_STEP_M if edge.length > LANTERN_STEP_M else edge.length * 0.5, base + 3.55)
 
 
-def building(facade: Facade, item: Building, face: Front, style: Look, skyline: Skyline, heights: Heights, street: Street) -> None:
+def building(facade: Facade, item: Building, face: Front, style: Look, skyline: Skyline, heights: Heights, street: Street, whole: Any) -> None:
     footprint = outline(item)
     points = shapely.get_coordinates(footprint)
     ground = street.adjust(points[:, 0], points[:, 1], heights.dtm.sample(points[:, 0], points[:, 1]))
@@ -383,15 +516,20 @@ def building(facade: Facade, item: Building, face: Front, style: Look, skyline: 
     if sides:
         fittings.roof(facade, sides[0], footprint, plan.top, extras)
     for edge in sides:
-        main = _key(edge) in face.offsets
-        bays = open_bays(edge, front_bays(edge, face, style, plan) if main else side_bays(edge, plan, style), skyline)
+        main, wing = _key(edge) in face.offsets, _key(edge) in face.wings
+        found = front_bays(edge, face, style, plan) if main else wing_bays(edge, face, style, plan) if wing else side_bays(edge, plan, style)
+        taken = facade.stalls(edge)
+        bays = spaced(open_bays(edge, found, skyline), taken)
         holes = [hole(b) for b in bays]
-        low, split = float(ground.min()) - FOUNDATION_M, plan.levels[1] - 0.25 if len(plan.levels) > 1 else plan.top
-        lower = f"Revoco{style.base}" if style.base and main else f"Revoco{style.wall}"
-        facade.mesh(lower, flat_wall(edge, low, split, holes))
-        facade.mesh(f"Revoco{style.wall}", flat_wall(edge, split, plan.top, holes))
-        dress(facade, edge, bays, style, random)
-        fittings.openings(facade, edge, bays, holes, style, main, OPENINGS["Ventana"].sill, extras)
+        # Lo que tapa otro volumen de la finca no se construye: cruzaría los interiores de los comercios.
+        low = float(ground.min()) - FOUNDATION_M
+        solid = [*holes, *skyline.hidden(edge, item.parcel, low), *(hole(Bay("Tienda", u, base)) for u in taken)]
+        split = plan.levels[1] - 0.25 if len(plan.levels) > 1 else plan.top
+        lower = f"Revoco{style.base}" if style.base and (main or wing) else f"Revoco{style.wall}"
+        facade.mesh(lower, flat_wall(edge, low, split, solid))
+        facade.mesh(f"Revoco{style.wall}", flat_wall(edge, split, plan.top, solid))
+        dress(facade, edge, bays, style, random, whole, not face.old)
+        fittings.openings(facade, edge, bays, holes, style, main or wing, OPENINGS["Ventana"].sill, extras)
         if bays:
             dress_wall(facade, edge, plan, holes, style, face.old)
             fittings.downpipe(facade, edge, plan, holes, style)
@@ -408,10 +546,11 @@ def facade_parts(detailed: Sequence[Building], buildings: Sequence[Building], he
     for item in detailed:
         parcels[item.parcel].append(item)
     for parcel, items in sorted(parcels.items()):
-        face = front(items)
+        face = front(items, skyline)
         near = min(b.footprint.distance(axis_of(items).line) for b in items) < axis_of(items).shops
         style = look(parcel, face.width, max(b.floors for b in items), near)
+        whole = shapely.union_all([b.footprint for b in items]).buffer(ROOM_SLACK_M)
         for item in items:
-            building(facade, item, face, style, skyline, heights, street)
+            building(facade, item, face, style, skyline, heights, street, whole)
     facade.name_shops()
     return facade.parts(), dict(sorted(facade.places.items()))

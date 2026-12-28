@@ -1,4 +1,4 @@
-"""Aspecto de cada fachada de Betis, anotado a la vista de fotografías con licencia libre (ver docs/BETIS.md).
+"""Aspecto de las fachadas del circuito, anotado a la vista de fotografías con licencia libre (ver docs/REFERENCIAS.md).
 
 Las que no están en `SEEN` no se ven bien en ninguna foto: su reparto es una estimación con las proporciones de la calle.
 """
@@ -8,10 +8,13 @@ from typing import NamedTuple
 
 import numpy as np
 
-# Un carácter por vano, de sur a norte.
-KINDS = {"P": "Portal", "G": "Garaje", "T": "Tienda", "R": "Reja", "V": "Ventana", "B": "Balcon", "C": "Balconera", "D": "Balconera", "A": "ArcoVentana", "O": "ArcoBalcon", "M": "Cierro"}
-# Vanos unidos por un balcón corrido.
-LONG_BALCONY = "C"
+# Un carácter por vano, de izquierda a derecha según se mira desde la calle: en Betis, de sur a norte.
+KINDS = {"P": "Portal", "G": "Garaje", "T": "Tienda", "R": "Reja", "V": "Ventana", "B": "Balcon", "C": "Balconera", "D": "Balconera", "A": "ArcoVentana", "O": "ArcoBalcon", "M": "Cierro",
+         "L": "Balconera", "Z": "Corredera", "F": "Balcon", "N": "Cierro", "Q": "ArcoGaleria"}
+# Vanos unidos por un balcón corrido, un mirador de hierro o una terraza.
+LONG = {"C": "Corrido", "L": "Mirador", "Z": "Terraza"}
+# Lo que corona el vano.
+CROWNS = {"F": "Fronton", "N": "Tejadillo"}
 
 
 class Look(NamedTuple):
@@ -23,12 +26,10 @@ class Look(NamedTuple):
     roof: str = "pretil"
     corners: str = ""
     base: str = ""
+    frieze: str = ""
 
 
 SEEN: dict[str, Look] = {
-    # Plaza de toros: cal y molduras de albero; el reparto de huecos es una estimación.
-    "4621015": Look("Blanco", "Albero", "Granate", "RRRRRPRRRRRR", ("BVVBVVBVVBVV", "VVVVVVVVVVVV"), "teja"),
-    "4621014": Look("Blanco", "Albero", "Granate", "RRRPRRRRRRR", ("VBVVBVVBVVB", "VVVVVVVVVVV", "VVVVVVVVVVV"), "teja"),
     "4418308": Look("Blanco", "Albero", "Verde", "TPT", ("BBB", "BBB")),
     "4418307": Look("Blanco", "Albero", "Verde", "PT", ("CC", "OO"), "teja"),
     "4418306": Look("Celeste", "Blanco", "Azul", "GP", ("CC", "OO"), "remates"),
@@ -59,13 +60,57 @@ SEEN: dict[str, Look] = {
     "4320004": Look("Gris", "Blanco", "Blanca", "PR", ("BB", "VV")),
     "4320003": Look("Blanco", "Albero", "Verde", "RTPTR", ("CCCCC", "BBBBB"), "teja"),
     "4320002": Look("Crema", "Blanco", "Madera", "TPT", ("CCC", "VVV")),
-    "4320001": Look("Ocre", "Blanco", "Verde", "TTPTTTPTT", ("BVBVBVBVB", "BVBVBVBVB", "BVBVBVBVB", "AAAAAAAAA"), "teja"),
+    "4320001": Look("Ocre", "Blanco", "Verde", "TTPTTPT", ("BVBVBVB", "BVBVBVB", "BVBVBVB", "AAAAAAA"), "teja"),
+    "4418309": Look("Crema", "Albero", "Blanca", "RPR", ("RBR", "AAAB"), "teja", "Albero"),
+    "4418310": Look("Crema", "Crema", "Blanca", "TTPTG", ("BBBBB", "BBBBB")),
+    # Altozano, frente este y frente sur.
+    "4320033": Look("Blanco", "Albero", "Negra", "PP", ("BB", "BB", "BB"), "remates"),
+    "4320026": Look("Blanco", "Albero", "Verde", "GP", ("BBB", "O.."), "baranda", "", "Granate"),
+    "4320025": Look("Ladrillo", "Crema", "Madera", "PTTGP", ("AVVVA", "NOOON", "MAAAM"), "perinolas"),
+    "4320024": Look("Crema", "Blanco", "Verde", "TPT", ("BBB", "BBB", "VVV")),
+    "4219045": Look("Crema", "Albero", "Verde", "RPR", ("BBB", "BBB"), "teja", "Albero"),
+    "4219003": Look("Tostado", "Blanco", "Madera", "TP", ("OO", "AA"), "remates", "", "", "Azulejo"),
+    "4219002": Look("Crema", "Ladrillo", "Madera", "TT", ("AA", "VV"), "remates", "", "Gris"),
+    "4219039": Look("Blanco", "Albero", "Negra", "TPT", ("BBB", "BBB"), "perinolas"),
+    # Altozano, esquina con San Jacinto y San Jorge, y frente norte.
+    "4120013": Look("Blanco", "Ladrillo", "Negra", "TTPTT", ("LLLLL", "FLLF", "BBB"), "perinolas", "Ladrillo", "", "Azulejo"),
+    "4120012": Look("Amarillo", "Granate", "Verde", "TPTT", ("RAAR", "NBBN", "BBBB"), "baranda"),
+    "4221016": Look("Ladrillo", "Ladrillo", "Negra", "TPTT", ("....", "LLLL", "LLLL"), "perinolas", "", "", "Azulejo"),
+    "4221015": Look("Crema", "Ladrillo", "Verde", "TPGT", ("BBBB", "BLLB", "BBBB")),
+    "4221014": Look("Ladrillo", "Crema", "Verde", "T", ("A",), "teja"),
+    # Paseo de Colón, de Reyes Católicos a la plaza de toros.
+    "4423806": Look("Crema", "Albero", "Negra", "TTPTTTT", ("VVVVVVV", "BBBBBBB", "BBBBBBB"), "pretil", "Albero", "Gris"),
+    # En la foto se ven los cuatro primeros vanos desde la esquina; los otros cuatro repiten ese reparto.
+    "4423203": Look("Blanco", "Blanco", "Negra", "TTTTPTTT", ("VVVVVVVV", "BBBVBBBV", "BBBVBBBV", "BBBVBBBV", "VVVVVVVV", "VVVVVVVV"), "teja"),
+    "4422703": Look("Crema", "Albero", "Verde", "TTPTT", ("BBBBB", "BBBBB", "BBBBB"), "pretil", "Albero"),
+    "4422704": Look("Crema", "Blanco", "Blanca", "TTPTT", ("FFFFF", "FFFFF", "FFFFF"), "baranda"),
+    "4422705": Look("Crema", "Ocre", "Madera", "TTPT", ("FFFF", "FFFF"), "perinolas", "", "Ladrillo", "Azulejo"),
+    "4422706": Look("Crema", "Ocre", "Madera", "TT", ("FF", "FF", "FF"), "perinolas", "", "Ladrillo", "Azulejo"),
+    "4621021": Look("Blanco", "Albero", "Madera", "RTTRPRRTTRRR", ("VVVBCCCCBVVV", "VVVVVVVVVVVV"), "teja", "", "Albero"),
+    # Casa de la Maestranza y lados de la plaza de toros; su cuerpo central lo modela Blender.
+    "4621015": Look("Blanco", "Gris", "Madera", "RRRRRPRRRRR", ("FFFFFFFFFFF",), "balaustrada"),
+    "4621014": Look("Blanco", "Albero", "Granate", "R.......GGR", ("V.......VQQ", "V.......V..", "..........."), "teja"),
+    "4620801": Look("Crema", "Blanco", "Blanca", "TTTTTPTTTTTT", ("BVVVVVVVVVVB",), "remates"),
+    # Paseo de Colón, de Santander a San Telmo.
+    "4818808": Look("Crema", "Blanco", "Negra", "TTPT", ("OCCO", "VBBV"), "baranda", "Albero", "Gris"),
+    "4818807": Look("Crema", "Blanco", "Negra", "TPTTT", ("OOOOO", "VBVBV"), "baranda", "Albero", "Gris"),
+    "4918014": Look("Blanco", "Blanco", "Blanca", ".R..R..G..R..R..P..R..R..", ("QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ", "VVVVVVVVVVVVVVVVVVVVVVVVV", "VVVVVVVVVVVVVVVVVVVVVVVVV", "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"), "teja", "", "Ladrillo"),
+    "4916201": Look("Blanco", "Albero", "Madera", "TTPTTT", ("BBBBBBB", "BBBBBBB", "BBBBBBB", "AAAAAAA")),
+    "4916205": Look("Blanco", "Albero", "Madera", "TTTPTTT", ("BBBBBBBB", "BBBBBBBB", "BBBBBBBB", "AAAAAAAA")),
+    "4916204": Look("Blanco", "Albero", "Madera", "TTTPTTT", ("BBBBBBBB", "BBBBBBBB", "BBBBBBBB", "AAAAAAAA")),
+    # Torres de la plaza de Cuba: terrazas corridas y paños de ventanas.
+    "4615401": Look("Blanco", "Blanco", "Blanca", "TTTPTTT", ("ZZZVVZZZZ",)),
+    "4615402": Look("Blanco", "Blanco", "Blanca", "TTTTPTTTT", ("ZZZZVVZZZZ",)),
+    "4615403": Look("Blanco", "Blanco", "Blanca", "TTTTPTTTT", ("ZZZZVVZZZZ",)),
+    "4614101": Look("Blanco", "Blanco", "Blanca", "TTTTPTTTT", ("ZZZZVVZZZZ",)),
+    "4613201": Look("Crema", "Blanco", "Blanca", "TTTTPTTTT", ("VZZZZZZZV",)),
+    "4714001": Look("Gris", "Blanco", "Negra", "TTTTPTTTT", ("ZZZZZVZZZZ",)),
 }
 # Pinturas habituales en las fotos generales de la calle, con su frecuencia aproximada.
 PAINTS = (("Blanco", "Albero"), ("Blanco", "Albero"), ("Blanco", "Albero"), ("Blanco", "Granate"), ("Blanco", "Gris"), ("Albero", "Blanco"), ("Crema", "Blanco"), ("Celeste", "Blanco"), ("Amarillo", "Blanco"), ("Rosa", "Blanco"))
 # Bloques de pisos de los años sesenta y setenta: ladrillo visto o pintura clara y ventanas seguidas.
 BLOCK_PAINTS = (("Ladrillo", "Blanco"), ("Ladrillo", "Crema"), ("Blanco", "Gris"), ("Crema", "Blanco"), ("Blanco", "Crema"))
-BLOCK_ROWS = (("V", "V", "C", "C"), ("B", "V"), ("C", "C", "V"), ("V", "V", "B"))
+BLOCK_ROWS = (("V", "Z", "Z"), ("B", "V"), ("Z", "Z", "V"), ("V", "V", "B"))
 BLOCK_FLOORS = 6
 WOODS = ("Verde", "Verde", "Madera", "Madera", "Blanca", "Negra")
 ROOFS = ("pretil", "pretil", "teja", "baranda", "remates")

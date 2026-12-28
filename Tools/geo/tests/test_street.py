@@ -1,6 +1,7 @@
 """Tests de Betis, el Puente de Triana, las alturas LiDAR y las fachadas. No necesitan las descargas."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -108,7 +109,7 @@ def test_avenue_blocks_repeat_the_same_storey() -> None:
 
 def test_each_parcel_faces_its_own_street() -> None:
     lot = catastro.Building(shapely.box(20, 215, 30, 225), 5, "0000000XX")
-    face = facades.front([lot])
+    face = facades.front([lot], facades.Skyline([lot], catastro.Heights(FLAT)))
     assert not face.old
     assert face.width > 0
 
@@ -120,7 +121,7 @@ def street_front(length: float = 12.0) -> tuple[catastro.Building, facades.Front
     normal = np.array([back[1], -back[0]]) / np.linalg.norm(back)
     away = normal if np.linalg.norm(low + normal - betis.at(np.array([520.0]), np.array([0.0]))[0]) > 4.0 else -normal
     building = catastro.Building(shapely.Polygon([low, high, high + away * 10, low + away * 10]), 3, "4419008")
-    return building, facades.front([building])
+    return building, facades.front([building], facades.Skyline([building], catastro.Heights(FLAT)))
 
 
 def test_seen_facade_keeps_its_bays_in_order() -> None:
@@ -131,6 +132,33 @@ def test_seen_facade_keeps_its_bays_in_order() -> None:
     bays = [b for b in facades.front_bays(edge, face, style, facades.storeys(7.0, 16.0, 3)) if b.base == 7.0]
     along = [betis.locate(*edge.at(b.u)[:, None])[0][0] for b in bays]
     assert [b.kind for b in sorted(bays, key=lambda b: along[bays.index(b)])] == ["Portal", "Tienda", "Reja"]
+
+
+def corner_lot() -> tuple[catastro.Building, catastro.Building]:
+    """Casa de esquina de Betis y su vecina, pegada por el costado sur."""
+    s = np.array([520.0, 532.0])
+    low, high = betis.at(s, np.array([-4.0, -4.0]))
+    away = betis.at(s[:1], np.array([-14.0]))[0] - low
+    beside = low - high
+    lot = catastro.Building(shapely.Polygon([low, high, high + away, low + away]), 3, "4419008")
+    return lot, catastro.Building(shapely.Polygon([low + beside, low, low + away, low + beside + away]), 3, "4419009")
+
+
+def test_party_walls_never_get_a_street_facade() -> None:
+    lot, neighbour = corner_lot()
+    face = facades.front([lot], facades.Skyline([lot, neighbour], catastro.Heights(FLAT)))
+    dressed = {*face.offsets, *face.wings}
+    shared = [e for e in facades.edges(facades.outline(lot)) if neighbour.footprint.distance(shapely.Point(e.at(e.length / 2))) < 0.1]
+    assert shared and not any(facades._key(e) in dressed for e in shared)
+
+
+def test_side_street_repeats_the_facade_without_a_second_door() -> None:
+    lot, neighbour = corner_lot()
+    face = facades.front([lot], facades.Skyline([lot, neighbour], catastro.Heights(FLAT)))
+    wing = next(e for e in facades.edges(facades.outline(lot)) if facades._key(e) in face.wings)
+    bays = facades.wing_bays(wing, face, looks.SEEN["4419008"], facades.storeys(7.0, 16.0, 2))
+    assert {b.kind for b in bays if b.base == 7.0} == {"Tienda"}
+    assert {b.kind for b in bays if b.base > 7.0} == {"Balcon"}
 
 
 def test_wall_loses_exactly_the_area_of_its_openings() -> None:
@@ -157,8 +185,8 @@ def test_every_look_uses_known_pieces_and_estimates_are_stable() -> None:
 
 
 def test_pieces_placed_on_facades_exist_in_blender() -> None:
-    source = PIECES.read_text(encoding="utf-8")
-    assert not [name for name in {*facades.OPENINGS, "Corrido", "CorridoLado", "Alero", "BarandaAzotea", "Remate", "FarolMural", "Maceta", "Toldo"} if f'"{name}":' not in source]
+    source = "".join(path.read_text(encoding="utf-8") for path in (PIECES, *(PIECES.parent / "street").glob("*.py")))
+    assert not [name for name in {*facades.OPENINGS, *facades.LONG_REACH_M, *(f"{piece}Lado" for piece in facades.LONG_REACH_M), *facades.CROWN_Z, "ToldoTerraza", "Balaustrada", "PuertaPrincipe", "CruzFarmacia", "Luna", "TiendaMadera", "TiendaMetal", "TiendaTaberna", "TiendaCerrada", "Corrido", "CorridoLado", "Alero", "BarandaAzotea", "Remate", "FarolMural", "Maceta", "Toldo"} if f'"{name}":' not in source]
 
 
 def test_symbols_merge_only_what_is_closer_than_their_size(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -166,3 +194,38 @@ def test_symbols_merge_only_what_is_closer_than_their_size(monkeypatch: pytest.M
     monkeypatch.setattr(municipal, "shapes", lambda path, codes: iter([municipal.Shape("A", np.array([p]), 0.0) for p in points]))
     found = municipal.symbols([Path("x.shp")], {"A": 1.0})
     assert len(found["A"]) == 2
+
+
+def test_walls_between_volumes_of_a_parcel_are_known_to_be_covered() -> None:
+    items = [house(0, 0, 10, 10, 3, "A"), house(10, 0, 20, 10, 2, "A"), house(20, 0, 30, 10, 5, "B")]
+    skyline = facades.Skyline(items, SimpleNamespace(top=lambda b: 3.0 * b.floors))
+    side = lambda item, x: next(e for e in facades.edges(item.footprint) if e.outward[0] == pytest.approx(1) and e.start[0] == pytest.approx(x))
+
+    wide = facades.Skyline([house(0, 0, 10, 10, 3, "A"), house(10, 0, 20, 4, 2, "A")], SimpleNamespace(top=lambda b: 3.0 * b.floors))
+
+    assert [box.bounds for box in skyline.hidden(side(items[0], 10), "A", 0.0)] == [pytest.approx((0.0, -1.0, 10.0, 5.9))]
+    assert skyline.hidden(side(items[1], 20), "A", 0.0) == []
+    assert shapely.union_all(wide.hidden(side(items[0], 10), "A", 0.0)).area == pytest.approx(4.0 * 6.9)
+
+
+def test_a_building_does_not_hide_its_own_simplified_wall() -> None:
+    # El lado sale 0,18 m hacia fuera en el centro; al simplificar queda recto y dentro de su propia huella.
+    bowed = catastro.Building(shapely.Polygon([(0, 0), (10, 0), (10.18, 5), (10, 10), (0, 10)]), 3, "A")
+    skyline = facades.Skyline([bowed], SimpleNamespace(top=lambda b: 3.0 * b.floors))
+    assert all(skyline.hidden(edge, "A", 0.0) == [] for edge in facades.edges(facades.outline(bowed)))
+
+
+def test_two_shops_never_share_an_opening() -> None:
+    shop = lambda u: facades.Bay("Tienda", u, 0.0)
+    window = facades.Bay("Ventana", 3.0, 3.0)
+    assert facades.spaced([shop(2.0), shop(3.0), window, shop(6.0)], []) == [shop(2.0), window, shop(6.0)]
+    assert facades.spaced([shop(2.0), shop(6.0)], [6.2]) == [shop(2.0)]
+
+
+def test_shops_of_another_volume_on_the_same_plane_are_found() -> None:
+    edge = next(e for e in facades.edges(house(0, 0, 10, 10).footprint) if e.outward[1] == pytest.approx(-1))
+    behind = next(e for e in facades.edges(house(0, 0, 10, 10).footprint) if e.outward[1] == pytest.approx(1))
+    facade = facades.Facade()
+    facade.shops.append(facades.shops.Shop("", facades.Facade.spot(edge, 4.0, 0.0), facades.Facade.spot(edge, 4.0, 3.0)))
+    assert facade.stalls(edge) == [pytest.approx(4.0)]
+    assert facade.stalls(behind) == []

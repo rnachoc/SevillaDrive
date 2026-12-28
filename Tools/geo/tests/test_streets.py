@@ -4,7 +4,7 @@ import shapely
 
 from sevilla_geo import fixtures, streets
 from sevilla_geo.betis import KERB_M, Place
-from sevilla_geo.osm import OsmData, Road, Way
+from sevilla_geo.osm import OsmData, Road, Way, parse
 
 
 def flat(xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -133,3 +133,42 @@ def test_road_still_meets_the_bridge() -> None:
     moved = streets.to_kerb(road, [np.array([(-5.0, 6.5), (65.0, 6.5)])], bridge)
 
     assert moved.contains(shapely.box(59.5, -4.9, 59.99, 4.9))
+
+
+def test_every_zone_has_its_own_lamp() -> None:
+    avenue = shapely.LineString([(0, 0), (100, 0)])
+
+    assert fixtures.lamp_model(fixtures.ALTOZANO.centroid, 1.0, 12.0, avenue) == "FarolaAltozano"
+    assert fixtures.lamp_model(shapely.Point(50, 8), 2.0, 12.0, avenue) == "FarolaAlta"
+    assert fixtures.lamp_model(shapely.Point(50, 20), 14.0, 12.0, avenue) == "FarolaDoble"
+    assert fixtures.lamp_model(shapely.Point(50, 90), 1.0, 5.0, avenue) == "Farola"
+
+
+def test_gantry_reaches_over_the_road_and_does_not_repeat() -> None:
+    north, west = np.array([0.0, 1.0]), np.array([-1.0, 0.0])
+    armed: list[np.ndarray] = []
+
+    assert fixtures.light_model(np.array([0.0, 0.0]), west, north, 1.0, 12.0, armed) == "SemaforoBaculo"
+    assert fixtures.light_model(np.array([3.0, 0.0]), west, north, 1.0, 12.0, armed) == "Semaforo"
+    assert fixtures.light_model(np.array([40.0, 0.0]), -west, north, 1.0, 12.0, armed) == "SemaforoBaculoD"
+    assert fixtures.light_model(np.array([80.0, 0.0]), west, north, 1.0, 5.0, armed) == "Semaforo"
+
+
+def test_amenities_keep_clear_of_the_circuit_lane() -> None:
+    data = parse({"elements": [{"type": "node", "id": 1, "lon": -6.0, "lat": 37.385}, {"type": "node", "id": 2, "lon": -5.999, "lat": 37.385}, {"type": "way", "id": 1, "nodes": [1, 2], "tags": {"highway": "primary"}}]})
+    road = Road(1, "", "primary", 10.0, False, shapely.LineString([(0, 0), (100, 0)]))
+    flat = lambda xs, ys: np.zeros(len(xs))
+    site = fixtures.Site(shapely.box(0, -5, 100, 5), shapely.Polygon(), shapely.Polygon(), flat, flat)
+    items = [(np.array([20.0, 1.0]), {"amenity": "recycling"}), (np.array([50.0, 8.0]), {"amenity": "recycling"}), (np.array([53.0, 8.0]), {"amenity": "recycling"}), (np.array([70.0, 8.0]), {"highway": "bus_stop", "shelter": "yes"}), (np.array([80.0, 8.0]), {"amenity": "bank"})]
+
+    placed = fixtures.amenities(items, [road], data, road.line, site)
+
+    assert {piece: [p.x for p in rows] for piece, rows in placed.items()} == {"Reciclaje": [50.0], "Marquesina": [70.0]}
+    assert placed["Marquesina"][0].yaw == -90.0
+
+
+def test_supports_in_a_row_are_flagpoles() -> None:
+    found = fixtures.flagpoles([Place(6.0 * k, 0, 7, 0) for k in range(4)] + [Place(60, 0, 7, 0)])
+    assert [p.x for p in found["Mupi"]] == [60]
+    assert [p.x for p in found["Mastil"] + found["MastilRojo"]] == [0, 12, 6, 18]
+    assert not any(fixtures.flagpoles([]).values())
