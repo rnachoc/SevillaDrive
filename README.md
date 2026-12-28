@@ -181,7 +181,7 @@ El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bor
 |---|---|---|
 | 1. Coche en pista vacía | Física, cámaras, telemetría y pista de pruebas | Terminada |
 | 2. Circuito sin texturas | Datos, terreno, río, calles, puentes y volúmenes | Terminada, con la precisión de muelles y bordillos por mejorar |
-| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | Montada y medida, pendiente de aceptar |
+| 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | Aceptada el 28-12-2026 |
 | 4. Circuito completo | Fachadas, monumentos, vegetación, día y noche | Pendiente |
 | 5. Vida | Tráfico, peatones y sonido | Pendiente |
 | 6. Juego | Contrarreloj con fantasma, menú, opciones y guardado | Pendiente |
