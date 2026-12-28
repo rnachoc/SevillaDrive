@@ -52,7 +52,12 @@ Los catorce problemas de la tabla están tratados y revisados en Unreal. Medicio
 
 Lo que sigue por debajo del objetivo:
 
-- El género de los escaparates son formas de color: se distingue botella, loza o caja, no el producto.
 - Las casas a más de 25–48 m del circuito, según la calle, siguen siendo volúmenes con ventanas en el material.
-- El dibujo de las fachadas solo sigue fotos reales en parte de Betis. En el resto es estimado.
+- Parte de las fachadas sigue siendo estimada, sobre todo en la mitad sur de Betis. El reparto por tramos está en `docs/FIDELIDAD.md`.
 - El borde de la calzada queda ondulado en algunos cruces, donde faltan líneas de bordillo en la cartografía.
+
+### Fase 3.1
+
+- Los escaparates dibujados con formas de color han desaparecido. Cada comercio tiene interior modelado con su género: botellas, loza, libros, fruta, calzado y demás. Donde no cabe una habitación, lleva la persiana echada.
+- Corregido al revisar en Unreal: paredes que cruzaban el interior de un local, un edificio de Reyes Católicos con un paño sin cerrar, comercios montados unos sobre otros y persianas que solo se veían desde dentro.
+- Diferencias que quedan frente a fotos reales, vista por vista, en `docs/COMPARATIVAS.md`.

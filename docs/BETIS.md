@@ -30,18 +30,18 @@ Los márgenes marcados con ± son estimaciones a partir de la escala o la resolu
 
 | Tramo | Confianza | Motivo |
 |---|---|---|
-| Parcelas de `SEEN` en `looks.py`, entre los metros 411 y 738 | Media: color, número de vanos, plantas, remate y balcones se han anotado de las fotos | Las fotos son de años distintos y alguna fachada se ha repintado; el dibujo de cada pieza es de un juego común |
-| Resto de Betis, al sur del metro 411, y Altozano | Baja: reparto y color estimados | No se distinguen en las fotos libres |
-| Paseo de Colón, plaza de Cuba y Reyes Católicos | Baja: huella, plantas y altura reales; reparto, color y comercios estimados | No se ha buscado foto de cada edificio |
+| Las 74 parcelas de `SEEN` en `looks.py`: Betis, Altozano, Plaza de Cuba, Paseo de Colón y la esquina de Reyes Católicos | Media: color, número de vanos, plantas, remate y balcones se han anotado de las fotos | Las fotos son de años distintos y alguna fachada se ha repintado; el dibujo de cada pieza es de un juego común |
+| Resto de fachadas a los lados del circuito | Baja: huella, plantas y altura reales; reparto y color estimados | No hay foto libre que las enseñe |
 | Resto de la ciudad | Ventanas y colores inventados sobre volúmenes reales | Fuera del tramo |
 
-Los comercios, rótulos y toldos son inventados en todos los casos.
+Los comercios, rótulos y toldos son inventados en todos los casos. El reparto por tramos, contado pieza a pieza, está en [FIDELIDAD.md](FIDELIDAD.md) y las fotos en [REFERENCIAS.md](REFERENCIAS.md).
 
 ## Elementos
 
 - **Colocados según la cartografía municipal:** árboles, palmeras, farolas de la calle, bolardos y las ocho farolas del puente.
 - **Colocados según la cartografía municipal en todo el circuito:** farolas, semáforos, señales, papeleras, bancos, buzones, norays, barandillas, tapas y sumideros.
-- **Estimados:** el modelo de farola, el tipo de cada señal, veladores y sombrillas, macetas, faroles de pared, y la especie de los árboles que no están en el inventario municipal.
+- **Con modelo sacado de fotos:** farolas de Betis, Altozano, Paseo de Colón y avenida, semáforos de báculo, quioscos, bolardos, barandilla del Altozano y mástiles del muelle, solo en los tramos donde las fotos los enseñan.
+- **Estimados:** el modelo de farola en el resto, el soporte publicitario, el tipo de cada señal, veladores y sombrillas, macetas, faroles de pared, y la especie de los árboles que no están en el inventario municipal.
 
 ## Discrepancias encontradas
 
@@ -63,6 +63,6 @@ Los comercios, rótulos y toldos son inventados en todos los casos.
 
 - La subida de Betis al Altozano alcanza un 10 % de pendiente en unos 8 m: es el empalme entre el MDT y las cotas municipales, no una medida.
 
-- Fachadas del Altozano con su dibujo real: huella, plantas y altura son las del Catastro y el LiDAR; el dibujo es estimado.
+- Dibujo real de las fachadas sin foto libre: la lista, tramo a tramo, está en [FIDELIDAD.md](FIDELIDAD.md).
 - Fachadas del sur de Betis, si aparece documentación libre con más detalle.
 - Condiciones de uso de la cartografía municipal: preguntarlas a la Gerencia de Urbanismo antes de publicar datos derivados.

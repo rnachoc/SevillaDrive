@@ -55,3 +55,15 @@ Descargadas el 27-12-2026 con el mismo script y también de [Poly Haven](https:/
 | [palm_tree_bark](https://polyhaven.com/a/palm_tree_bark) | 1K | Tronco de washingtonias |
 
 Los árboles y las palmeras los genera `Tools/blender/street/` desde cero: no hay modelos de vegetación externos.
+
+## Tipografías de los rótulos
+
+Descargadas el 27-12-2026 de [Google Fonts](https://github.com/google/fonts/tree/main/ofl), licencia [SIL Open Font License 1.1](https://openfontlicense.org). Están en `Art/fuentes/` con su licencia al lado. Blender las convierte en geometría: el juego no lleva las fuentes.
+
+| Fuente | Autor | Uso |
+|---|---|---|
+| [Yeseva One](https://fonts.google.com/specimen/Yeseva+One) | The Yeseva One Project Authors | Rótulos |
+| [Abril Fatface](https://fonts.google.com/specimen/Abril+Fatface) | TypeTogether | Rótulos |
+| [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) | Dharma Type | Rótulos |
+| [Pacifico](https://fonts.google.com/specimen/Pacifico) | The Pacifico Project Authors | Rótulos |
+| [Limelight](https://fonts.google.com/specimen/Limelight) | Sorkin Type Co | Rótulos |

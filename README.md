@@ -22,7 +22,25 @@ La calle Betis se recorre al revés que en la realidad.
 |---|---|
 | ![Plaza del Altozano](docs/capturas/altozano.jpg) | ![Cámara de capó](docs/capturas/camara-capo.jpg) |
 
-Estas capturas y la del coche de lado son del juego empaquetado.
+Estas capturas y la del coche de lado son del juego empaquetado. Las dos siguientes son del editor.
+
+| Comercios con interior y género | Torre del Oro |
+|---|---|
+| ![Comercios inventados en la esquina con Adriano](docs/capturas/comercios.jpg) | ![Torre del Oro y mástiles del muelle](docs/capturas/torre-del-oro.jpg) |
+
+### Qué es fiel y qué no
+
+Cada elemento a menos de 48 m de la ruta está clasificado, 13.364 en total:
+
+| Clase | Por elemento | Media por grupos |
+|---|---|---|
+| A. Documentado con una foto libre o un documento | 45 % | 30 % |
+| B. Situado o medido con datos geográficos | 17 % | 42 % |
+| C. Estimado o inventado, como todos los comercios | 38 % | 27 % |
+
+- [Fidelidad por tramo y por tipo de elemento](docs/FIDELIDAD.md), con lo que falta por documentar.
+- [Diez comparativas con fotos reales](docs/COMPARATIVAS.md) y sus diferencias, pendientes de revisión.
+- [Fotografías de referencia](docs/REFERENCIAS.md), con autor y licencia. Se usan solo para mirar; no hay ninguna dentro del juego.
 
 ### Antes y después
 
@@ -32,7 +50,7 @@ Mismas cámaras, sacadas del editor de Unreal, antes y después de la mejora vis
 
 Hay dos láminas más: [vegetación y aceras](docs/capturas/antes-despues-vegetacion.jpg) y [río y puente](docs/capturas/antes-despues-rio.jpg).
 
-Las medidas y la especie de cada árbol salen de datos abiertos; el dibujo de muchas fachadas es estimado. Qué es medido y qué no, en [docs/BETIS.md](docs/BETIS.md).
+La posición y la especie de los árboles salen de datos abiertos. Las medidas de Betis y del puente están en [docs/BETIS.md](docs/BETIS.md).
 
 ### El coche
 
@@ -111,14 +129,15 @@ A 1920×1080 con TSR y resolución interna al 67 %. «p99» es el percentil 99.
 
 | Medida | Pista, 3 min | Pista, 10 min | Sevilla, vuelta 1 | Sevilla, vuelta 2 | Límite |
 |---|---|---|---|---|---|
-| fps medios | 104,7 | 107,5 | 78,7 | 78,6 | 60 |
-| Fotograma, p99 | 14,0 ms | 14,1 ms | 14,8 ms | 14,9 ms | 16,6 ms |
-| GPU, p99 | 7,3 ms | 7,3 ms | 13,6 ms | 13,7 ms | 14 ms |
-| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,0 ms | 2,9 ms | 8 ms |
-| Tirón máximo | **99 ms** | **882 ms** | 18 ms | 18 ms | 50 ms |
+| fps medios | 104,7 | 107,5 | 81,4 | 81,2 | 60 |
+| fps, 1 % más lento | sin medir | sin medir | 66,9 | 66,9 | 45 |
+| Fotograma, p99 | 14,0 ms | 14,1 ms | 14,6 ms | 14,6 ms | 16,6 ms |
+| GPU, p99 | 7,3 ms | 7,3 ms | 13,2 ms | 13,2 ms | 14 ms |
+| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,2 ms | 3,2 ms | 8 ms |
+| Tirón máximo | **99 ms** | **882 ms** | 20 ms | 19 ms | 50 ms |
 | RAM al terminar | 1,4 GB | 1,4 GB | 2,1 GB | 2,1 GB | 12 GB |
 
-Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual. El primer arranque tras instalar puede dar un tirón de unos 80 ms antes de salir.
+Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual. El primer arranque tras instalar puede dar un tirón de 80 a 140 ms.
 
 El juego usa unos 4,2 GB de VRAM en Sevilla. Los dos tirones de la pista superan el límite; son casos aislados y su causa sigue sin aclarar.
 
@@ -132,7 +151,7 @@ El juego usa unos 4,2 GB de VRAM en Sevilla. Los dos tirones de la pista superan
 | Eslalon a 80 km/h | 1,1° de balanceo, 4 ruedas en el suelo | no volcar |
 | Exceso de gas sin control de tracción | se cruza 27° y se recupera en 1,53 s | recuperable |
 | Exceso de gas con control de tracción | 2,5° de deriva | informativo |
-| Vuelta a Sevilla a 60 km/h | 2,29 km en 152 s, 4 ruedas siempre en el suelo | sin saltos |
+| Vuelta a Sevilla a 60 km/h | 2,29 km en 152 s; en una de tres vueltas, una rueda se levanta 0,05 s al arrancar | sin saltos |
 
 ### Precisión del mapa
 
@@ -215,7 +234,7 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 80 tests de los datos, 120 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
+Son 99 tests de los datos, 199 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest

@@ -85,3 +85,45 @@ Mapa con 1.049 mallas y 81.699 piezas colocadas, 6.558 árboles según el invent
 - El coche no ha cambiado, así que no se han repetido las pruebas de pista.
 
 Comparativas con las mismas cámaras, sacadas del editor: [fachadas](../capturas/antes-despues-fachadas.jpg), [vegetación y aceras](../capturas/antes-despues-vegetacion.jpg) y [río y puente](../capturas/antes-despues-rio.jpg).
+
+## Fase 3.1: fidelidad, comercios y mobiliario
+
+Mapa con 1.058 mallas y 87.216 piezas colocadas. Tres vueltas seguidas de la build empaquetada, el 28-12-2026, con el mismo equipo, resolución, ajustes y recorrido que las anteriores.
+
+| Medida | Antes | Vuelta 1 | Vuelta 2 | Vuelta 3 | Límite |
+|---|---|---|---|---|---|
+| fps medios | 78,6 | 81,4 | 81,2 | 81,7 | 60 |
+| fps, 1 % más lento | sin medir | 66,9 | 66,9 | 67,7 | 45 |
+| Peor fotograma | 18 ms | 20,0 ms | 18,7 ms | 17,8 ms | 50 ms |
+| Fotograma, percentil 99 | 14,8 ms | 14,6 ms | 14,6 ms | 14,4 ms | 16,6 ms |
+| GPU, media | 12,0 ms | 11,6 ms | 11,6 ms | 11,6 ms | – |
+| GPU, percentil 99 | 13,6 ms | 13,2 ms | 13,2 ms | 13,1 ms | 14 ms |
+| Hilo de juego, percentil 99 | 3,0 ms | 3,2 ms | 3,2 ms | 3,1 ms | 8 ms |
+| Uso medio de GPU | sin medir | 94 % | 94 % | 94 % | – |
+| Uso medio de CPU del juego | sin medir | 36 % | 36 % | 35 % | – |
+| VRAM del juego | 4,2 GB | 4,2 GB | 4,2 GB | 4,2 GB | 6,5 GB |
+| RAM al terminar | 2,1 GB | 2,1 GB | 2,1 GB | 2,1 GB | 12 GB |
+| Carga hasta ver el coche | sin medir | 4,7 s | 4,6 s | 4,6 s | – |
+
+- «1 % más lento» es la media del 1 % de fotogramas peores.
+- Con los comercios nuevos y sin recortar, la GPU se pasaba: 14,15 ms de percentil 99 y 75,8 fps. Se ha compensado dejando los interiores de los comercios fuera de las sombras y del trazado de rayos, porque ya llevan la luz calculada, y con la rejilla de la niebla a 16 píxeles en vez de 8.
+- La primera vuelta de aquel paquete, con otros programas ocupando 3 GB de VRAM, tuvo un fotograma de 140 ms. No se repite en las siete vueltas posteriores.
+- Zonas más cargadas: calle Betis entre los metros 290 y 385 (GPU 12,5 ms de media, 13,7 de máximo) y Paseo de Colón entre 1.567 y 1.758 (12,4 ms de media). Un solo fotograma pasa de 14 ms de GPU: 14,2 ms en Colón, en la vuelta 1.
+- El peor fotograma cae en calle Betis en las tres vueltas y equivale a 50 fps.
+
+### Coche
+
+No se ha tocado. Pruebas de pista repetidas en el editor en modo juego, sin gráficos y a 60 Hz:
+
+| Prueba | Resultado | Versión anterior |
+|---|---|---|
+| `launch`: 0–100 y 100–0 km/h | 3,42 s y 31,5 m | igual |
+| `straight`: desvío a 200 km/h | 0,00 m | igual |
+| `slalom`: balanceo a 80 km/h | 1,1°, 4 ruedas en el suelo | igual |
+| `slide`: sin control de tracción | 26,8°, se recupera en 1,53 s | igual |
+| `traction`: con control de tracción | 2,5° | igual |
+| `lap`: vuelta a Sevilla | 2,29 km en 152 s, desvío máximo de 3,2 m | igual |
+
+- En dos de las tres vueltas las cuatro ruedas no se separan del suelo; en la otra, una se levanta 0,05 s al arrancar girando, a 17 km/h. No se ha buscado la causa.
+- Choque: lanzado recto a 93 km/h dentro del mapa, el coche se para contra el obstáculo sin atravesarlo ni volcar.
+- Cámara, sombras y reflejos revisados en diez puntos de la vuelta. El mando sigue sin probarse.

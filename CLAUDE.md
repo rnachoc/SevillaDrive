@@ -9,7 +9,11 @@ Arquitectura, fases y criterios de aceptación: `docs/ARQUITECTURA.md`.
 - Fase 2 (circuito sin texturas) aceptada por Nacho el 26-12-2026. Mediciones en `docs/mediciones/fase-2.md`. El mapa se regenera con `Tools/unreal/build_sevilla.ps1`, con el editor cerrado.
 - Fase 3 (coche propio y tramo bonito) en curso. El coche propio ya sustituye al de Epic: se genera y se importa con `Tools/unreal/import_car.ps1`, con el editor cerrado. Nacho pidió llevarlo a calidad fotorrealista en seis fases; aceptadas por Nacho el 27-12-2026. El tramo de calle Betis y Puente de Triana y la mejora visual de todo el circuito están montados, medidos y empaquetados, pendientes del visto bueno de Nacho; medidas, fuentes y confianza en `docs/BETIS.md`, y defectos conocidos en `docs/AUDITORIA-VISUAL.md`. Mediciones en `docs/mediciones/fase-3.md`.
 - El suelo va sin Nanite: su simplificación se come los bordillos. Edificios, piezas y árboles sí lo usan.
-- La GPU está a 0,3 ms de su límite en el circuito.
+- Fase 3.1 (fidelidad, comercios y mobiliario) montada, medida y empaquetada, pendiente del visto bueno de Nacho. Las diez comparativas de `docs/COMPARATIVAS.md` las aprueba él, no se marcan solas.
+- `docs/FIDELIDAD.md` y `docs/REFERENCIAS.md` se regeneran con `python -m sevilla_geo.fidelity` tras tocar fachadas, mobiliario o `Tools/geo/referencias.json`. Toda fachada de `looks.SEEN` necesita una foto con licencia libre registrada ahí.
+- Las fotos de referencia y las láminas que las llevan (`Art/referencias/`) no se suben: salen marcas y personas.
+- La GPU está a 0,8 ms de su límite en el circuito. Los interiores de los comercios llevan la luz calculada en los vértices y no entran en sombras ni en trazado de rayos.
+- En Blender, una lámina abierta puede exportarse con las caras al revés: las piezas opacas se cierran como sólidos.
 - Todo material que use una malla Nanite necesita la marca de uso Nanite; sin ella, el juego empaquetado dibuja la copia simplificada. Los materiales del mapa la llevan desde `Tools/unreal/street_materials.py`.
 - Antes de regenerar el mapa, exportar las piezas con `Tools/blender/build_street.py` y los datos con `python -m sevilla_geo.build`. Tras tocar las cotas del suelo, repetir `-DrivingTest=lap`: las cuatro ruedas no deben despegarse.
 - Queda abierto de la fase 2: fuera del tramo de Betis y Triana, muelles y algunos bordillos se desvían más de 1 m de la ortofoto.

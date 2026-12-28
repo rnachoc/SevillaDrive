@@ -99,7 +99,7 @@ Aceptación:
 Alcance: primero, el coche propio, modelado en Blender a partir de las imágenes de Nacho; después, calle Betis y Puente de Triana con calidad final a una hora fija.
 
 Aceptación:
-1. Diez capturas comparadas con fotos propias, aprobadas por Nacho.
+1. Diez capturas comparadas con fotos reales de licencia libre, aprobadas por Nacho.
 2. Dentro del presupuesto de CLAUDE.md; mínimo 45 fps y objetivo 60.
 3. VRAM del juego ≤ 6,5 GB.
 4. Ninguna marca real visible.
