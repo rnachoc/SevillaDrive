@@ -7,7 +7,7 @@ import unreal
 
 from build_test_track import MATERIALS as COMMON
 from build_test_track import load, load_or_create, material_lib, save, tools
-from street_shaders import CURTAIN, GLOSS, INSIDE, LEAVES, LINEN, LIT, RELIEF, RIPPLED, RIVER, SHINE, SHOP, TINTED, WALLS, WAVES, WIND
+from street_shaders import CURTAIN, GLOSS, INSIDE, LEAVES, LINEN, LIT, PANE, PANE_COVER, RELIEF, RIPPLED, RIVER, ROOM, ROOM_ROUGH, SHINE, SHOP, TINTED, WALLS, WAVES, WIND
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXTURE_FILES = os.path.normpath(os.path.join(HERE, "..", "..", "Art", "texturas"))
@@ -101,6 +101,7 @@ SURFACE_LOOKS = {
     "MuroAlbero": Look("plastered_wall", 2.0, (0.56, 0.32, 0.07), 0.8, 1.0, 1.0, 0.45),
     "Azotea": Look("granite_tile_04", 1.0, (0.30, 0.13, 0.07), 0.8, 0.8, 1.2, 0.6),
     "RevocoLadrillo": Look("red_brick_03", 1.3, (0.27, 0.10, 0.055), 0.8, 1.0, 1.5, 0.3),
+    "RevocoTostado": Look("red_brick_03", 1.3, (0.33, 0.235, 0.135), 0.8, 1.0, 1.5, 0.3),
     "LadrilloTallado": Look("red_brick_03", 1.0, (0.29, 0.115, 0.06), 0.7, 0.8, 1.5, 0.3),
     "Sillar": Look("sandstone_blocks_05", 4.0, (0.42, 0.34, 0.23), 0.9, 1.0, 1.0, 0.6),
     "Tablero": Look("concrete_wall_008", 2.7, (0.33, 0.29, 0.23), 0.9, 1.0, 1.0, 0.6),
@@ -130,7 +131,7 @@ WOODS = {"Verde": (0.022, 0.075, 0.035), "Madera": (0.13, 0.055, 0.022), "Blanca
 # Maderas barnizadas: enseñan la veta. El resto va pintado y solo se nota el relieve.
 VARNISHED = {"Madera"}
 STRIPED = {"Verde", "Rojo"}
-CANVAS = {"Verde": (0.03, 0.13, 0.07), "Rojo": (0.32, 0.03, 0.025), "Crudo": (0.62, 0.55, 0.42)}
+CANVAS = {"Naranja": (0.62, 0.20, 0.03), "Verde": (0.03, 0.13, 0.07), "Rojo": (0.32, 0.03, 0.025), "Crudo": (0.62, 0.55, 0.42)}
 # Brillo y color de la luz de cada clase de comercio: bares, loza, género sobre madera y género sobre pared clara.
 SHOP_LIGHTS = ((0.24, (1.0, 0.58, 0.27)), (0.30, (1.0, 0.72, 0.42)), (0.28, (1.0, 0.66, 0.34)), (0.32, (1.0, 0.84, 0.62)))
 BUILDINGS = {"Blanco": (0.70, 0.67, 0.60), "Crema": (0.60, 0.50, 0.35), "Albero": (0.52, 0.32, 0.11)}
@@ -207,10 +208,10 @@ def begin(name: str) -> unreal.Material:
     return material
 
 
-def finish(material: unreal.Material, physical: unreal.PhysicalMaterial, planted: bool = False) -> unreal.Material:
-    """`planted` marca los materiales de los árboles, que Nanite dibuja con vóxeles a lo lejos."""
+def finish(material: unreal.Material, physical: unreal.PhysicalMaterial, planted: bool = False, opaque: bool = True) -> unreal.Material:
+    """`planted` marca los materiales de los árboles, que Nanite dibuja con vóxeles a lo lejos. Nanite no admite los transparentes."""
     material.set_editor_property("phys_material", physical)
-    for usage in (unreal.MaterialUsage.MATUSAGE_NANITE, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, *([unreal.MaterialUsage.MATUSAGE_VOXELS] if planted else [])):
+    for usage in (*([unreal.MaterialUsage.MATUSAGE_NANITE] if opaque else []), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, *([unreal.MaterialUsage.MATUSAGE_VOXELS] if planted else [])):
         material_lib.set_base_material_usage(material, usage, True)
         if not material_lib.has_material_usage(material, usage):
             raise RuntimeError(f"{material.get_name()} no admite {usage}")
@@ -275,6 +276,27 @@ def interior(name: str, inside: str, skin: str, glow: float) -> unreal.Material:
     lamp = vector(material, "Luz", (1.0, 0.66, 0.34))
     extra = {"C": lamp, "G": scalar(material, "Brillo", glow), "Ware": scalar(material, "Genero", 0.0)} if inside == SHOP else {"Lamp": lamp, "Lit": scalar(material, "Encendidas", glow)}
     wire(custom(material, inside, 3, **view, **extra), Property.MP_EMISSIVE_COLOR)
+    return material
+
+
+def room_master() -> unreal.Material:
+    """Interiores de los comercios, con la luz ya calculada en Blender."""
+    material = begin("M_Interior")
+    first, second = node(material, unreal.MaterialExpressionTextureCoordinate), node(material, unreal.MaterialExpressionTextureCoordinate, coordinate_index=1)
+    wire(custom(material, ROOM, 3, A=first, B=second, K=scalar(material, "Base", 0.25)), Property.MP_BASE_COLOR)
+    wire(custom(material, ROOM, 3, A=first, B=second, K=scalar(material, "Brillo", 0.45)), Property.MP_EMISSIVE_COLOR)
+    wire(custom(material, ROOM_ROUGH, 1, B=second), Property.MP_ROUGHNESS)
+    return material
+
+
+def pane_master() -> unreal.Material:
+    """Luna transparente. Sin iluminación propia: es lo más barato que deja ver el interior y refleja algo."""
+    material = begin("M_Luna")
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    view = {"N": node(material, unreal.MaterialExpressionVertexNormalWS), "V": node(material, unreal.MaterialExpressionCameraVectorWS)}
+    wire(custom(material, PANE, 3, **view, K=scalar(material, "Brillo", 1.0)), Property.MP_EMISSIVE_COLOR)
+    wire(custom(material, PANE_COVER, 1, **view), Property.MP_OPACITY)
     return material
 
 
@@ -347,7 +369,8 @@ def wood_look(name: str) -> Look:
 def pieces(looks: dict[str, dict], done: set[str], textures: dict[tuple[str, str], unreal.Texture2D]) -> dict[str, unreal.MaterialInterface]:
     physical = load(f"{COMMON}/PM_Asphalt")
     solid, tree = finish(piece_master("M_Pieza"), physical, True), finish(leaf_master(), physical, True)
-    result = {"VidrioComercio": finish(interior("M_Escaparate", SHOP, "return 0.012;", 0.30), physical), "Vidrio": finish(interior("M_Vidrio", INSIDE, CURTAIN, 0.22), physical)}
+    result = {"VidrioComercio": finish(interior("M_Escaparate", SHOP, "return 0.012;", 0.30), physical), "Vidrio": finish(interior("M_Vidrio", INSIDE, CURTAIN, 0.22), physical),
+              "Interior": finish(room_master(), physical, True), "Luna": finish(pane_master(), physical, opaque=False)}
     for name, look in looks.items():
         if name in done or name in result:
             continue

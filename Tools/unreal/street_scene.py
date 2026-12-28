@@ -15,18 +15,18 @@ DATA = os.path.normpath(os.path.join(HERE, "..", "geo", "data", "out"))
 PIECES = "/Game/Sevilla/Piezas"
 Shape = unreal.NaniteShapePreservation
 # Se alargan solo a lo largo; el resto se escala entero.
-STRETCHED = {"Corrido", "Barandilla", "BarandillaPuente", "BarandaAzotea", "Alero", "PuenteVano", "Cables", "BarandillaPaseo"}
+STRETCHED = {"Corrido", "Barandilla", "BarandillaPuente", "BarandaAzotea", "Balaustrada", "Mirador", "Terraza", "Alero", "PuenteVano", "Cables", "BarandillaPaseo", "BarandillaAltozano"}
 # Chocan con toda su caja.
-SOLID = {"Bolardo", "Pilarote", "Barandilla", "BarandillaPuente", "BarandillaPaseo", "Banco"}
+SOLID = {"Bolardo", "Pilarote", "Barandilla", "BarandillaPuente", "BarandillaPaseo", "BarandillaAltozano", "Banco", "BolardoFino", "Quiosco", "Mupi", "Reciclaje", "Contenedor"}
 # Chocan con un poste centrado: medio ancho y altura, en cm.
 POSTS = {"Farola": (12, 300), "FarolaPuente": (25, 300), "Sombrilla": (6, 220), "Mesa": (40, 75),
-         "FarolaAlta": (12, 800), "Semaforo": (6, 330), "SenalPaso": (4, 270), "SenalAparcar": (4, 270), "SenalVelocidad": (4, 270), "Papelera": (18, 110), "Buzon": (22, 130), "Noray": (18, 44)}
+         "FarolaAlta": (12, 800), "FarolaDoble": (33, 300), "FarolaAltozano": (26, 300), "Semaforo": (6, 330), "SemaforoBaculo": (8, 450), "SemaforoBaculoD": (8, 450), "PosteParada": (4, 270), "Mastil": (8, 600), "MastilRojo": (8, 600), "SenalPaso": (4, 270), "SenalAparcar": (4, 270), "SenalVelocidad": (4, 270), "Papelera": (18, 110), "Buzon": (22, 130), "Noray": (18, 44)}
 # Medio ancho del tronco y altura, en cm, del árbol sin escalar.
 TRUNKS = {"Naranjo": (9, 180), "Tipuana": (17, 260), "Jacaranda": (13, 250), "Platano": (19, 350), "Frondoso": (16, 260), "Arbolito": (6, 120), "Cipres": (14, 300), "Pino": (17, 480), "Datilera": (17, 600), "Canaria": (33, 500), "Washingtonia": (24, 700), "Palmito": (10, 220)}
 # Chocan con su forma exacta.
-EXACT = {"TorreOro", "PuentePila", "PuenteEstriboTriana", "PuenteEstriboSevilla", "CapillaCarmen", "FaroTriana", "MurosOrilla"}
+EXACT = {"Marquesina", "EstacionBici", "Aparcabicis", "TorreOro", "PuertaPrincipe", "PuentePila", "PuenteEstriboTriana", "PuenteEstriboSevilla", "CapillaCarmen", "FaroTriana", "MurosOrilla"}
 # Candelas, alcance en cm y distancia a la que deja de dibujarse la luz.
-LAMPS = {"FarolaAlta": (170.0, 2400.0, 30000.0), "Farola": (26.0, 1600.0, 22000.0), "FarolaPuente": (10.0, 1300.0, 26000.0), "FarolMural": (5.0, 700.0, 9000.0)}
+LAMPS = {"FarolaAlta": (170.0, 2400.0, 30000.0), "FarolaDoble": (40.0, 1600.0, 22000.0), "FarolaAltozano": (70.0, 1900.0, 26000.0), "Farola": (26.0, 1600.0, 22000.0), "FarolaPuente": (10.0, 1300.0, 26000.0), "FarolMural": (5.0, 700.0, 9000.0)}
 LAMP_COLOR = unreal.Color(r=255, g=186, b=112, a=255)
 # Sol del 21 de junio a 4° sobre el horizonte, acimut 296,6°, visto desde Sevilla (37,38° N).
 SUN_YAW, SUN_PITCH, SUN_LUX = 26.6, -4.0, 9.0
@@ -37,6 +37,9 @@ MARK = "Huella"
 RESIDENT_KB = 2048
 LEAFY = {"Maceta", "Jardinera"}
 GRASS = {"Cesped", "Matojo"}
+# Transparentes: sin Nanite, y dejan de dibujarse entre estas dos distancias.
+PANES = {"Luna"}
+PANE_REACH_CM = (7000, 9000)
 # El viento solo se calcula cerca, y su sombra no se rehace en cada fotograma.
 WIND_DISTANCE_CM = 6000
 
@@ -84,7 +87,7 @@ def import_pieces(kit: dict, materials: dict[str, unreal.MaterialInterface]) -> 
         if assets.does_asset_exist(path) and assets.get_metadata_tag(assets.load_asset(path), MARK) == mark:
             meshes[name] = assets.load_asset(path)
             continue
-        mesh = import_mesh(f"SM_{name}", materials, PIECES, True, KIT, 1.0 if name in EXACT else FALLBACK_TRIANGLES, shape, RESIDENT_KB if planted else 0)
+        mesh = import_mesh(f"SM_{name}", materials, PIECES, name not in PANES, KIT, 1.0 if name in EXACT else FALLBACK_TRIANGLES, shape, RESIDENT_KB if planted else 0)
         if not unreal.SevillaStreetBuilder.prepare_piece(mesh, collision_boxes(name, mesh), kit["pieces"][name].get("own_uvs", False)):
             raise RuntimeError(f"No se pudo preparar {name}")
         assets.set_metadata_tag(mesh, MARK, mark)
@@ -157,6 +160,13 @@ def place_street(track: Track, kit: dict, meshes: dict, materials: dict) -> int:
             component = add(actor, key, transforms, meshes, materials)
             if name in GRASS:
                 sway(component)
+            if name in PANES:
+                component.set_cull_distances(*PANE_REACH_CM)
+                component.set_editor_property("cast_shadow", False)
+            if name.startswith(("Interior", "Vitrina")):
+                # La luz ya va calculada y queda detrás de la fachada: ni sombras ni trazado de rayos.
+                for prop in ("cast_shadow", "visible_in_ray_tracing", "affect_distance_field_lighting", "affect_dynamic_indirect_lighting"):
+                    component.set_editor_property(prop, False)
             total += len(rows)
             for spot in kit["lights"].get(name, []):
                 for place in transforms:

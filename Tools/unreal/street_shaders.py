@@ -37,6 +37,16 @@ float3 room = wall * (day + Lamp * glow * 0.55);
 return lerp(room, cloth * Lamp * lamp * 0.22, cover);
 """
 # Interior de un comercio: suelo, techo con luces, mostrador y estantes con género distinto en cada local.
+# Interiores de los comercios: el color ya iluminado viaja en las coordenadas. El FBX les da la vuelta en vertical.
+ROOM = "return float3(A.x, 1.0 - A.y, B.x) * K;"
+ROOM_ROUGH = "return lerp(0.85, 0.18, saturate(1.0 - B.y));"
+# Luna: refleja un atardecer resumido. Arriba el cielo, en el horizonte el resplandor y abajo la calle.
+PANE = """
+float3 r = reflect(-V, N);
+float3 sky = lerp(float3(1.0, 0.62, 0.36), float3(0.30, 0.42, 0.62), smoothstep(0.02, 0.55, r.z));
+return lerp(float3(0.10, 0.085, 0.07), sky, smoothstep(0.10, 0.34, r.z)) * K;
+"""
+PANE_COVER = "float f = pow(1.0 - saturate(abs(dot(N, V))), 5.0); return 0.05 + 0.75 * f;"
 SHOP = """
 float3 right = float3(-N.y, N.x, 0.0); float3 d = float3(dot(-V, right), -V.z, max(dot(V, N), 0.04)); float3 o = float3(UV.x, -UV.y, 0.0);
 d.xy += step(abs(d.xy), 1e-4) * 1e-4; float kind = Ware, h = frac(R * 57.3);

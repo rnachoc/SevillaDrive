@@ -39,6 +39,9 @@ private:
 	double Elapsed = 0.0;
 	double DistanceM = 0.0;
 	double LastFrameSeconds = 0.0;
+	/** Del arranque del proceso al primer fotograma con el coche en la pista. */
+	double LoadSeconds = 0.0;
+	int32 RowFrame = 0;
 	double NextRowTime = 0.0;
 	double TimeLimit = 0.0;
 	bool bFinished = false;
