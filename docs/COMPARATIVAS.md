@@ -15,7 +15,6 @@ Coordenadas aproximadas de la cámara del juego en EPSG:25830. El rumbo se mide 
 - **Orientación:** sureste (131°).
 - **Se compara:** Sección de la calle, naranjos, farola granate de brazo, bolardos, terraza, pretil del río y fachadas.
 - **Diferencias:**
-  - El pavimento real no tiene línea central; el del juego sí.
   - Faltan los coches aparcados, el espejo y las señales de la esquina.
   - Las sombrillas están abiertas y son de otro modelo.
 - **Estado:** pendiente de revisión.
@@ -57,7 +56,6 @@ Coordenadas aproximadas de la cámara del juego en EPSG:25830. El rumbo se mide 
 - **Orientación:** oeste (289°).
 - **Se compara:** Casa de esquina con perinolas, casa albero, edificio de miradores, quiosco y pavimento.
 - **Diferencias:**
-  - El edificio de miradores tiene en el juego un paño ciego de ladrillo que no se ve en la foto.
   - La casa de esquina tiene menos azulejo y menos mirador que la real.
   - Los locales del juego son inventados.
 - **Estado:** pendiente de revisión.
@@ -87,7 +85,7 @@ Coordenadas aproximadas de la cámara del juego en EPSG:25830. El rumbo se mide 
 - **Diferencias:**
   - El edificio blanco repite en la mitad que no se ve el reparto de la visible: es una estimación.
   - Su última planta tiene en la realidad ventanas casi corridas.
-  - Los plátanos reales son más altos y cierran la calle.
+  - Los plátanos tienen ya la altura del LiDAR, pero sus copas son más estrechas que las reales y cierran menos la calle.
   - Faltan las motos, la terraza y el tráfico.
 - **Estado:** pendiente de revisión.
 
@@ -100,7 +98,7 @@ Coordenadas aproximadas de la cámara del juego en EPSG:25830. El rumbo se mide 
 - **Orientación:** sureste (134°).
 - **Se compara:** Casa de la Maestranza con balaustrada y frontones, farolas dobles, Torre del Oro al fondo y anchura de la calzada.
 - **Diferencias:**
-  - Falta la estatua ecuestre de la acera.
+  - La estatua ecuestre está en su sitio, pero es una figura genérica: no copia la original.
   - El arbolado del lado del río es menos denso que el real.
   - Faltan la verja y los coches aparcados.
 - **Estado:** pendiente de revisión.
@@ -129,8 +127,7 @@ Coordenadas aproximadas de la cámara del juego en EPSG:25830. El rumbo se mide 
 - **Se compara:** Farola de dos campanas con volutas sobre pedestal de piedra, y fachada blanca y albero.
 - **Diferencias:**
   - Las volutas del remate son más finas que las reales.
-  - El edificio real tiene arcos y un rótulo de azulejo en la planta baja; en el juego son ventanas con reja.
-  - El albero del juego ocupa toda la planta baja; en la realidad, solo zócalo y recercados.
+  - Falta el rótulo de azulejo, y la posición exacta de los arcos en la fachada es aproximada.
 - **Estado:** pendiente de revisión.
 
 ## 10. Cámara de conducción al entrar en calle Betis

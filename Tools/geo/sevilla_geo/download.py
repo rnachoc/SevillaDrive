@@ -36,6 +36,7 @@ TREES_URL = "https://services1.arcgis.com/hcmP7kr0Cx3AcTJk/arcgis/rest/services"
 TREE_PAGE_ROWS = 2000
 GREEN_FILE = "osm_verde.json"
 FURNITURE_FILE = "osm_mobiliario.json"
+STATUE_FILE = "osm_estatuas.json"
 FURNITURE_TAGS = {"amenity": "recycling|waste_disposal|bicycle_rental|bicycle_parking", "shop": "kiosk", "building": "kiosk", "highway": "bus_stop"}
 GREEN_TAGS = {"leisure": "park|garden", "landuse": "grass|flowerbed|village_green|recreation_ground", "natural": "scrub|shrubbery|grassland|wood"}
 
@@ -58,7 +59,9 @@ def osm_sources(area: Box) -> list[Source]:
               GREEN_FILE: tuple(f'{kind}["{key}"~"^({values})$"]' for key, values in GREEN_TAGS.items() for kind in ("way", "relation"))}
     query = lambda parts, output: urlencode({"data": f"[out:json][timeout:120];({''.join(f'{part}({box});' for part in parts)});{output}"}).encode()
     furniture = tuple(f'nwr["{key}"~"^({values})$"]' for key, values in FURNITURE_TAGS.items())
-    return [*(Source(file, "OpenStreetMap", OVERPASS_URL, 4326, b"{", query(parts, "(._;>;);out body;")) for file, parts in wanted.items()), Source(FURNITURE_FILE, "OpenStreetMap", OVERPASS_URL, 4326, b"{", query(furniture, "out center tags;"))]
+    spots = {FURNITURE_FILE: furniture, STATUE_FILE: ('nwr["artwork_type"="statue"]',)}
+    return [*(Source(file, "OpenStreetMap", OVERPASS_URL, 4326, b"{", query(parts, "(._;>;);out body;")) for file, parts in wanted.items()),
+            *(Source(file, "OpenStreetMap", OVERPASS_URL, 4326, b"{", query(parts, "out center tags;")) for file, parts in spots.items())]
 
 
 def terrain_source(area: Box) -> Source:

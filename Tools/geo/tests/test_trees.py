@@ -3,6 +3,7 @@ import pytest
 import shapely
 
 from sevilla_geo import trees
+from sevilla_geo.terrain import Grid
 from sevilla_geo.trees import Tree
 
 
@@ -38,3 +39,9 @@ def test_no_tree_stands_on_the_road() -> None:
 def test_mapped_trees_already_listed_are_not_repeated() -> None:
     symbols = np.array([[0.3, 0.0, 1.0], [40.0, 0.0, 1.0]])
     assert [t.x for t in trees.unlisted(symbols, [Tree(0, 0, "Citrus aurantium", 5, "")])] == [40.0]
+
+
+def test_tall_trees_take_the_lidar_height_and_small_ones_keep_theirs() -> None:
+    canopy = Grid(-10.0, -10.0, 2.5, np.full((9, 9), 13.0))
+    rows = [Tree(0, 0, "Platanus x hispanica", 4, ""), Tree(0, 0, "Platanus x hispanica", 18, ""), Tree(0, 0, "Citrus aurantium", 4, "")]
+    assert [tree.height for tree in trees.measured(rows, canopy)] == [13.0, 18, 4]

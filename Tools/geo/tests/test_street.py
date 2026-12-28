@@ -229,3 +229,15 @@ def test_shops_of_another_volume_on_the_same_plane_are_found() -> None:
     facade.shops.append(facades.shops.Shop("", facades.Facade.spot(edge, 4.0, 0.0), facades.Facade.spot(edge, 4.0, 3.0)))
     assert facade.stalls(edge) == [pytest.approx(4.0)]
     assert facade.stalls(behind) == []
+
+
+def test_parking_bays_leave_a_lane_wide_carriageway() -> None:
+    paving = shapely.union_all([shapely.Polygon(t[:, :2]) for t in betis.bay_paving(lambda xs, ys: np.zeros_like(xs))])
+    assert paving.difference(betis.road().buffer(0.05)).area < 1.0
+    for s in (150.0, 230.0, 300.0, 680.0):
+        free = shapely.LineString(betis.at(np.array([s, s]), np.array([-8.0, 8.0]))).intersection(betis.road()).difference(paving)
+        assert 2.8 < free.length < 5.5
+
+
+def test_a_look_can_correct_the_number_of_storeys() -> None:
+    assert looks.SEEN["4221016"].levels == len(looks.SEEN["4221016"].floors) + 1

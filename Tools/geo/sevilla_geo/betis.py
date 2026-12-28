@@ -251,17 +251,16 @@ def wall_parts(street: Street) -> list[Part]:
 BAYS = ((82, 185, ROAD_LEFT, 1), (199, 252, ROAD_LEFT, 1), (269, 314, ROAD_LEFT, 1), (399, 425, ROAD_LEFT, 1),
         (80, 260, ROAD_RIGHT, -1), (270, 382, ROAD_RIGHT, -1), (391, 420, ROAD_RIGHT, -1), (641, 722, ROAD_RIGHT, -1))
 BAY_WIDTH_M = 2.0
-MARK_M = 0.12
+BAY_LIFT_M = 0.012
 
 
-def bay_marks(street: Street, surface: Any) -> Array:
-    """Líneas blancas de las bandas de aparcamiento."""
+def bay_paving(surface: Any) -> Array:
+    """Pavimento de las bandas de aparcamiento: en la ortofoto es el de la acera, sin líneas pintadas."""
     pieces = []
     for low, high, rows, inward in BAYS:
-        for start in np.arange(low, high - 5.6, 6.0):
-            near, far = (tuple((s, o + inward * shift) for s, o in rows) for shift in (BAY_WIDTH_M, BAY_WIDTH_M + MARK_M))
-            pieces.append(band(start, start + 5.6, *((near, far) if inward > 0 else (far, near))))
-    return np.concatenate([drape(p, lambda xs, ys: surface(xs, ys) + 0.012) for p in pieces])
+        inner = tuple((s, o + inward * BAY_WIDTH_M) for s, o in rows)
+        pieces.append(band(low, high, *((rows, inner) if inward > 0 else (inner, rows))))
+    return np.concatenate([drape(p, lambda xs, ys: surface(xs, ys) + BAY_LIFT_M) for p in pieces])
 
 
 # Mobiliario. Capas de la cartografía municipal: árboles en alcorque y sueltos, palmeras, farolas y pivotes.

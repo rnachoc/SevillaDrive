@@ -109,9 +109,9 @@ Es el punto de decisión: si el resultado no convence o no cabe en el presupuest
 
 ### Fase 4. Circuito completo
 
-Alcance: resto de fachadas, monumentos, vegetación y ciclo de día y noche.
+Alcance: resto de fachadas, monumentos y vegetación, con atardecer fijo. Sin ciclo de día y noche, por decisión de Nacho.
 
-Aceptación: calidad de la fase 3 en toda la vuelta; mínimo 45 fps de día y de noche; sin tirones > 50 ms por carga de zonas.
+Aceptación: calidad de la fase 3 en toda la vuelta; mínimo 45 fps; sin tirones > 50 ms por carga de zonas.
 
 ### Fase 5. Vida
 

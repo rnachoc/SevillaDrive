@@ -12,7 +12,7 @@ import shapely
 
 from . import betis, catastro, facades, fixtures, ground, marks, municipal, osm, streets, terrain, trees
 from .config import AREA, ORIGIN, OUT_DIR, RAW_DIR
-from .download import FURNITURE_FILE, GREEN_FILE
+from .download import FURNITURE_FILE, GREEN_FILE, STATUE_FILE
 from .mesh import M_TO_CM, Part, cut, meet, write_parts
 
 LOG = logging.getLogger(__name__)
@@ -73,6 +73,7 @@ def plant(symbols: Mapping[str, np.ndarray], regions: ground.Regions, walk: Call
     """Árboles colocados por modelo y cuántos había en los datos."""
     listed = trees.load(RAW_DIR)
     found = listed + trees.unlisted(np.concatenate([symbols[code] for code in betis.TREES]), listed)
+    found = trees.measured(found, catastro.load_surface(RAW_DIR / "mdsn_v025.tif"))
     return trees.places(found, walk, trees.blocked([regions.road, regions.deck_road, regions.deck_side, regions.water])), len(found)
 
 
@@ -124,7 +125,7 @@ def build_ground() -> str:
     land, surfaces = streets.split_land(land, regions.road, grass, sand)
     parts = ground.ground_parts(regions._replace(land=land, deck_side=lanes), heights, level, area, [*layers, *quays, *((*layer, walk) for layer in surfaces), *((*layer, marks.raised(heights)) for layer in layers_deck)], triana.deck, marks.under, walk)
     parts += betis.wall_parts(street)
-    parts.append(Part("SM_MarcasBetis", "Pintura", betis.bay_marks(street, heights.on_ground)))
+    parts.append(Part("SM_MarcasBetis", "Acera", betis.bay_paving(heights.on_ground)))
     parts.append(Part("SM_MarcasPuente", "Pintura", marks.bridge_marks(triana, heights)))
     parts.append(Part("SM_MarcasCalles", "Pintura", streets.paint(data, roads, spots, lines[streets.MARKS], regions.road, shapely.union_all([street.zone, marks.road()]), circuit.buffer(PAINTED_M), regions.deck_road, heights)))
     count = write_parts(OUT_DIR / "ground.svq", parts)
@@ -134,7 +135,7 @@ def build_ground() -> str:
     write_places(OUT_DIR / "trees.json", grove)
     site = fixtures.Site(regions.road, shapely.union_all([own, regions.deck_road, regions.deck_side]), regions.water, heights.on_ground, walk)
     urban = fixtures.places(symbols, roads, data, shapely.multipoints(spots), circuit, site) | fixtures.split_rails(fixtures.rails(lines[fixtures.RAIL], circuit, site))
-    urban |= fixtures.amenities(osm.tagged(json.loads((RAW_DIR / FURNITURE_FILE).read_text(encoding="utf-8"))), roads, data, circuit, site)
+    urban |= fixtures.amenities([item for file in (FURNITURE_FILE, STATUE_FILE) for item in osm.tagged(json.loads((RAW_DIR / file).read_text(encoding="utf-8")))], roads, data, circuit, site)
     write_places(OUT_DIR / "urban.json", urban | greenery(surfaces, layers, grove, circuit, heights, walk))
     (OUT_DIR / "bridge.json").write_text(json.dumps(bridge_frame(heights, level)), encoding="utf-8")
     write_circuit(circuit, regions, heights, level)

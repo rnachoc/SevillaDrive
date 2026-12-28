@@ -82,6 +82,7 @@ OPENINGS = {
     "Ventana": Opening(1.0, 1.45, 0.95),
     "Cierro": Opening(1.3, 2.35, 0.0),
     "Garaje": Opening(2.6, 2.5, 0.0),
+    "PortonArco": Opening(2.6, 2.4, 0.0),
     "Balconera": Opening(1.0, 2.35, 0.0),
     "ArcoVentana": Opening(1.0, 2.2, 0.35),
     "ArcoBalcon": Opening(1.0, 2.45, 0.0),
@@ -508,7 +509,7 @@ def building(facade: Facade, item: Building, face: Front, style: Look, skyline: 
     fronts = [e for e in edges(footprint) if _key(e) in face.offsets]
     ends = np.array([p for e in fronts for p in (e.start, e.at(e.length))]) if fronts else points
     base = float(np.median(street.adjust(ends[:, 0], ends[:, 1], heights.dtm.sample(ends[:, 0], ends[:, 1])))) + KERB_M
-    plan = storeys(base, max(heights.top(item), base + MIN_STOREY_M), item.floors)
+    plan = storeys(base, max(heights.top(item), base + MIN_STOREY_M), style.levels or item.floors)
     seed = zlib.crc32(shapely.to_wkb(shapely.normalize(footprint)))
     random, extras = np.random.default_rng(seed), np.random.default_rng([seed, 1])
     facade.mesh("Azotea", lift(triangulate(footprint), lambda xs, ys: np.full_like(xs, plan.top)))

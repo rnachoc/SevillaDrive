@@ -8,6 +8,7 @@ Los originales están en `data/raw/`, fuera de Git. `data/raw/manifest.json` gua
 | `osm.json` | OpenStreetMap: calles, agua y puentes | 26-12-2026 | 4326 | [Overpass API](https://overpass-api.de/api/interpreter) | ODbL |
 | `osm_verde.json` | OpenStreetMap: parques, jardines, césped y riberas | 27-12-2026 | 4326 | [Overpass API](https://overpass-api.de/api/interpreter) | ODbL |
 | `osm_mobiliario.json` | OpenStreetMap: contenedores, paradas de autobús, bicicletas públicas y quioscos | 27-12-2026 | 4326 | [Overpass API](https://overpass-api.de/api/interpreter) | ODbL |
+| `osm_estatuas.json` | OpenStreetMap: posición de las estatuas | 28-12-2026 | 4326 | [Overpass API](https://overpass-api.de/api/interpreter) | ODbL |
 | `catastro_bu_41900.zip` | Catastro INSPIRE, edificios de Sevilla | 21-08-2026 | 25830 | [Descarga ATOM](https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/41/41900-SEVILLA/A.ES.SDGC.BU.41900.zip) | Uso permitido solo si se transforman; prohibido redistribuir los originales |
 | `mdt05.asc` | MDT de 5 m, PNOA-LiDAR | No indicada por el servicio | 25830 | [WCS del IGN](https://servicios.idee.es/wcs-inspire/mdt) | CC BY 4.0 scne.es |
 | `pnoa_*.jpg` | Ortofoto verdadera PNOA de máxima actualidad, a 25 cm | Junio de 2025 | 25830 | [WMS del IGN](https://www.ign.es/wms-inspire/pnoa-ma) | CC BY 4.0 scne.es |
@@ -24,7 +25,7 @@ La 3.ª cobertura LiDAR del CNIG, más densa, está detrás de un CAPTCHA y no s
 | `data/out/ground.svq`, `data/out/circuit.json` | OSM, MDT y cartografía municipal (bordillos, marcas viales, Betis y Puente de Triana) |
 | `data/out/urban.json` | Cartografía municipal, OSM, inventario de árboles y MDT |
 | `data/out/street.json`, `data/out/bridge.json` | Cartografía municipal |
-| `data/out/trees.json` | Inventario municipal de árboles, cartografía municipal y MDT |
+| `data/out/trees.json` | Inventario municipal de árboles, cartografía municipal, MDT y MDS normalizado de vegetación |
 | `data/out/buildings.svq`, `data/out/facades.json` | Catastro, MDT, MDS normalizado y cotas municipales de la calle |
 
 OSM y Catastro no se combinan en ningún archivo. La ortofoto solo se usa para comprobar posiciones.
@@ -36,4 +37,5 @@ Solo se han mirado para describir formas y colores: ninguna imagen se copia en t
 - J. Guichot, [«Reseña histórico-descriptiva del puente de hierro de Sevilla»](https://archive.org/details/HHAZ64310), 1852, dominio público: medidas del Puente de Triana.
 - Fotografías de fachadas, puente, plazas, mobiliario y Torre del Oro, todas de Wikimedia Commons: título, autor, licencia y qué documenta cada una, en [`docs/REFERENCIAS.md`](../../docs/REFERENCIAS.md).
 - Mapillary: no se ha usado, porque pide una cuenta.
+- Panoramax y KartaView: consultados el 28-12-2026. Entre los dos hay siete fotos en la zona, y las seis de Panoramax no enseñan fachadas del circuito.
 - Google Maps y Google Earth: no se han usado.

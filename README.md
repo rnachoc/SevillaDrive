@@ -4,7 +4,7 @@ Juego de conducción ambientado en Sevilla, hecho con Unreal Engine 5.9 y C++. U
 
 ![El coche en la calle Betis, con el río a la derecha](docs/capturas/betis.jpg)
 
-**Estado: fase 3 de 7.** El circuito se puede conducir entero al atardecer, con fachadas, comercios inventados, arbolado, mobiliario urbano, río y farolas encendidas. Todavía no hay tráfico, peatones ni sonido.
+**Estado: fase 4 de 7, en curso.** El circuito se puede conducir entero al atardecer, con fachadas, comercios inventados, arbolado, mobiliario urbano, río y farolas encendidas. Todavía no hay tráfico, peatones ni sonido.
 
 ## El circuito
 
@@ -127,19 +127,19 @@ En un Ryzen 5 5500 con RTX 4060 de 8 GB y 32 GB de RAM, con la build Development
 
 A 1920×1080 con TSR y resolución interna al 67 %. «p99» es el percentil 99.
 
-| Medida | Pista, 3 min | Pista, 10 min | Sevilla, vuelta 1 | Sevilla, vuelta 2 | Límite |
+| Medida | Pista, 3 min | Pista, 10 min | Sevilla, mejor vuelta | Sevilla, peor vuelta | Límite |
 |---|---|---|---|---|---|
-| fps medios | 104,7 | 107,5 | 81,4 | 81,2 | 60 |
-| fps, 1 % más lento | sin medir | sin medir | 66,9 | 66,9 | 45 |
-| Fotograma, p99 | 14,0 ms | 14,1 ms | 14,6 ms | 14,6 ms | 16,6 ms |
-| GPU, p99 | 7,3 ms | 7,3 ms | 13,2 ms | 13,2 ms | 14 ms |
-| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,2 ms | 3,2 ms | 8 ms |
-| Tirón máximo | **99 ms** | **882 ms** | 20 ms | 19 ms | 50 ms |
+| fps medios | 104,7 | 107,5 | 79,7 | 75,4 | 60 |
+| fps, 1 % más lento | sin medir | sin medir | 59,1 | **42,2** | 45 |
+| Fotograma, p99 | 14,0 ms | 14,1 ms | 15,8 ms | **19,2 ms** | 16,6 ms |
+| GPU, p99 | 7,3 ms | 7,3 ms | 13,7 ms | **14,7 ms** | 14 ms |
+| Hilo de juego, p99 | 4,2 ms | 4,1 ms | 3,7 ms | 3,7 ms | 8 ms |
+| Tirón máximo | **99 ms** | **882 ms** | 24 ms | **120 ms** | 50 ms |
 | RAM al terminar | 1,4 GB | 1,4 GB | 2,1 GB | 2,1 GB | 12 GB |
 
-Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual. El primer arranque tras instalar puede dar un tirón de 80 a 140 ms.
+Las columnas de la pista son de la fase 1, con el coche provisional; las de Sevilla, del mapa actual, son la mejor y la peor de cuatro vueltas. El primer arranque tras instalar puede dar un tirón de 80 a 140 ms.
 
-El juego usa unos 4,2 GB de VRAM en Sevilla. Los dos tirones de la pista superan el límite; son casos aislados y su causa sigue sin aclarar.
+El juego usa unos 4,2 GB de VRAM en Sevilla. En negrita, lo que no cumple su límite. Los tirones de la pista son casos aislados. En Sevilla, solo una de las cuatro vueltas cumple todos los límites. La causa sigue sin aclarar en ambos casos.
 
 ### Conducción
 
@@ -165,7 +165,7 @@ Desfase frente a la ortofoto PNOA de junio de 2025. El objetivo es 1 m como máx
 | Muelles | 6 | 0,75–2,75 m; 4 pasan de 1 m |
 | Bordillos | 5 | 0,4–3,4 m; 2 pasan de 1 m |
 
-El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bordillos. El detalle está en [fase 1](docs/mediciones/fase-1.md), [fase 2](docs/mediciones/fase-2.md) y [fase 3](docs/mediciones/fase-3.md).
+El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bordillos. El detalle está en [fase 1](docs/mediciones/fase-1.md), [fase 2](docs/mediciones/fase-2.md), [fase 3](docs/mediciones/fase-3.md) y [fase 4](docs/mediciones/fase-4.md).
 
 ### Repetir las pruebas
 
@@ -182,7 +182,7 @@ El objetivo se cumple en edificios y puentes, pero no en todos los muelles y bor
 | 1. Coche en pista vacía | Física, cámaras, telemetría y pista de pruebas | Terminada |
 | 2. Circuito sin texturas | Datos, terreno, río, calles, puentes y volúmenes | Terminada, con la precisión de muelles y bordillos por mejorar |
 | 3. Tramo bonito | Coche propio, calle Betis y Puente de Triana con calidad final | Aceptada el 28-12-2026 |
-| 4. Circuito completo | Fachadas, monumentos, vegetación, día y noche | Pendiente |
+| 4. Circuito completo | Fachadas, monumentos y vegetación, siempre al atardecer | En curso |
 | 5. Vida | Tráfico, peatones y sonido | Pendiente |
 | 6. Juego | Contrarreloj con fantasma, menú, opciones y guardado | Pendiente |
 | 7. Ampliación | Más Triana, Los Remedios y Centro | Pendiente |
@@ -234,7 +234,7 @@ La descarga trae los datos vigentes ese día, así que el resultado puede variar
 
 ### Tests
 
-Son 99 tests de los datos, 199 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
+Son 103 tests de los datos, 203 del modelado y 14 de Unreal. Los de los datos se pasan desde `Tools\geo`:
 
 ```powershell
 .venv\Scripts\python -m pytest

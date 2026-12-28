@@ -12,6 +12,7 @@ from numpy.typing import NDArray
 
 from .betis import Place
 from .config import ORIGIN
+from .terrain import Grid
 
 TREE_PAGES = 3
 TREE_FILES = tuple(f"arboles_{page}.json" for page in range(TREE_PAGES))
@@ -30,6 +31,9 @@ SKIPPED = ("Tocón", "Marra", "Cycas", "Yucca", "Dracaena", "Strelitzia", "Agave
 HEIGHT_LIMITS_M = {"Naranjo": (2.6, 7.5), "Arbolito": (2.2, 7.0), "Palmito": (1.8, 6.0)}
 DEFAULT_LIMITS_M = (3.5, 24.0)
 CLEARANCE_M = 0.45
+# Portes pequeños: la malla de 2,5 m del LiDAR les daría la altura del árbol de al lado.
+SMALL_MODELS = ("Naranjo", "Arbolito", "Palmito")
+CROWN_REACH_M = 1.25
 SAME_TREE_M = 2.5
 
 
@@ -69,6 +73,14 @@ def named(trees: Sequence[Tree]) -> list[Tree]:
 
 def model(species: str) -> str:
     return MODELS.get(species) or MODELS.get(species.split(" ")[0]) or "Frondoso"
+
+
+def measured(trees: Sequence[Tree], canopy: Grid) -> list[Tree]:
+    """Sube cada árbol a la altura del LiDAR si supera la del inventario: han crecido desde que se anotaron."""
+    spots = np.array([(tree.x, tree.y) for tree in trees])
+    around = [canopy.sample(spots[:, 0] + dx, spots[:, 1] + dy) for dx in (-CROWN_REACH_M, 0.0, CROWN_REACH_M) for dy in (-CROWN_REACH_M, 0.0, CROWN_REACH_M)]
+    tops = np.nan_to_num(np.max(around, axis=0))
+    return [tree if model(tree.species) in SMALL_MODELS else tree._replace(height=max(tree.height, float(top))) for tree, top in zip(trees, tops)]
 
 
 def heights(trees: Sequence[Tree]) -> list[float]:

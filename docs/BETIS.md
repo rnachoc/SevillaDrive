@@ -24,6 +24,7 @@ Los márgenes marcados con ± son estimaciones a partir de la escala o la resolu
 | Torre del Oro: diámetro y altura | 15,20 m y 36,75 m | Fichas publicadas; la planta del Catastro coincide con el diámetro | Documentada |
 | Torre del Oro: cuerpos, huecos y almenas | Tabla de `Tools/blender/street/tower.py` | Proporciones sobre fotos | ±0,5 m |
 | Bordillos del resto del circuito | Líneas de la capa 160101 a menos de 4 m del borde calculado con OSM | Cartografía municipal 1:1.000 | ±0,2 m; donde no hay línea, el ancho estimado de OSM |
+| Bandas de aparcamiento de Betis | 2,0 m a cada lado, con el pavimento de la acera y sin pintura | Ortofoto PNOA de 2025: no se ven líneas | Ancho estimado |
 | Resalto del bordillo | 0,12 m | Estimación | ±0,05 m |
 
 ## Confianza de las fachadas

@@ -20,7 +20,7 @@ import numpy as np  # noqa: E402
 from car import scene  # noqa: E402
 from car.export import _save  # noqa: E402
 from car.parts import Part  # noqa: E402
-from street import amenities, bridge, bullring, facade, fittings, fixtures, galleries, lamps, landmarks, palms, plants, shopfronts, shops, tower, trees  # noqa: E402
+from street import amenities, bridge, bullring, facade, fittings, fixtures, galleries, lamps, landmarks, palms, plants, shopfronts, shops, statues, tower, trees  # noqa: E402
 from street.leaves import Mesh  # noqa: E402
 
 OUT = ROOT / "Art" / "calle"
@@ -29,7 +29,7 @@ Maker = Callable[[], list[Part]]
 
 KIT: dict[str, Maker] = {
     "Ventana": facade.window, "Reja": facade.grille, "Balcon": facade.balcony, "Balconera": facade.tall_window, "ArcoVentana": facade.arched_window, "ArcoBalcon": facade.arched_balcony,
-    "Cierro": facade.bay_window, "Corrido": facade.long_balcony, "CorridoLado": facade.long_balcony_end, "Portal": facade.doorway, "Garaje": facade.garage, "Tienda": facade.shop,
+    "Cierro": facade.bay_window, "Corrido": facade.long_balcony, "CorridoLado": facade.long_balcony_end, "Portal": facade.doorway, "Garaje": facade.garage, "PortonArco": facade.arched_gate, "EstatuaEcuestre": statues.rider_statue, "EstatuaHombre": statues.man_statue, "EstatuaDama": statues.lady_statue, "Tienda": facade.shop,
     "Toldo": facade.awning, "Alero": facade.eave, "BarandaAzotea": facade.roof_rail, "Remate": facade.finial, "FarolMural": facade.wall_lantern, "Maceta": facade.flowerpot, "Farola": lamps.street_lamp, "FarolaPuente": lamps.bridge_lamp,
     "BarandillaPuente": lamps.bridge_railing, "Pilarote": lamps.bridge_pedestal, "Barandilla": lamps.railing, "Bolardo": lamps.bollard, "Sombrilla": lamps.parasol, "Mesa": lamps.table, "Banco": lamps.bench,
     **galleries.PIECES, **bullring.PIECES, **fittings.PIECES, **fixtures.PIECES, **amenities.PIECES, **trees.PIECES, **palms.PIECES, **plants.PIECES,

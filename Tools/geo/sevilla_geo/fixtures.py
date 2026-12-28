@@ -39,6 +39,8 @@ SLIM_BOLLARDS = shapely.box(60, -160, 330, 140)
 GANTRY_GAP_M, GANTRY_REACH_M = 12.0, 4.0
 # Pieza de cada tipo de mobiliario de OSM, y lo que se aparta del circuito si está en la calzada.
 AMENITIES = {"recycling": "Reciclaje", "waste_disposal": "Contenedor", "bicycle_rental": "EstacionBici", "bicycle_parking": "Aparcabicis", "bus_stop": "PosteParada", "kiosk": "Quiosco"}
+# Todas las estatuas de OSM llevan una figura genérica del mismo tipo: las esculturas reales tienen autor.
+STATUES = {"Monumento a la Condesa de Barcelona": "EstatuaEcuestre", "Momuento a Carmen": "EstatuaDama"}
 # Los contenedores van en grupos de tres: un solo grupo por punto de recogida.
 AMENITY_GAP_M, GROUP_GAP_M, LANE_GAP_M = 1.5, {"Reciclaje": 6.0, "EstacionBici": 7.0}, 5.0
 
@@ -167,6 +169,8 @@ def amenity(tags: Mapping[str, str]) -> str | None:
     """Pieza que corresponde a un elemento de OSM."""
     if tags.get("shelter") == "yes":
         return "Marquesina"
+    if tags.get("artwork_type") == "statue":
+        return STATUES.get(tags.get("name", ""), "EstatuaHombre")
     return next((AMENITIES[tags[key]] for key in ("amenity", "shop", "building", "highway") if tags.get(key) in AMENITIES), None)
 
 

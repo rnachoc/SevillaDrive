@@ -9,7 +9,7 @@ from typing import NamedTuple
 import numpy as np
 
 # Un carácter por vano, de izquierda a derecha según se mira desde la calle: en Betis, de sur a norte.
-KINDS = {"P": "Portal", "G": "Garaje", "T": "Tienda", "R": "Reja", "V": "Ventana", "B": "Balcon", "C": "Balconera", "D": "Balconera", "A": "ArcoVentana", "O": "ArcoBalcon", "M": "Cierro",
+KINDS = {"P": "Portal", "G": "Garaje", "S": "PortonArco", "T": "Tienda", "R": "Reja", "V": "Ventana", "B": "Balcon", "C": "Balconera", "D": "Balconera", "A": "ArcoVentana", "O": "ArcoBalcon", "M": "Cierro",
          "L": "Balconera", "Z": "Corredera", "F": "Balcon", "N": "Cierro", "Q": "ArcoGaleria"}
 # Vanos unidos por un balcón corrido, un mirador de hierro o una terraza.
 LONG = {"C": "Corrido", "L": "Mirador", "Z": "Terraza"}
@@ -27,6 +27,8 @@ class Look(NamedTuple):
     corners: str = ""
     base: str = ""
     frieze: str = ""
+    # Plantas que se ven en la foto cuando no son las del Catastro, que cuenta las entreplantas.
+    levels: int = 0
 
 
 SEEN: dict[str, Look] = {
@@ -75,7 +77,7 @@ SEEN: dict[str, Look] = {
     # Altozano, esquina con San Jacinto y San Jorge, y frente norte.
     "4120013": Look("Blanco", "Ladrillo", "Negra", "TTPTT", ("LLLLL", "FLLF", "BBB"), "perinolas", "Ladrillo", "", "Azulejo"),
     "4120012": Look("Amarillo", "Granate", "Verde", "TPTT", ("RAAR", "NBBN", "BBBB"), "baranda"),
-    "4221016": Look("Ladrillo", "Ladrillo", "Negra", "TPTT", ("....", "LLLL", "LLLL"), "perinolas", "", "", "Azulejo"),
+    "4221016": Look("Ladrillo", "Ladrillo", "Negra", "TPTT", ("LLLL", "LLLL"), "perinolas", "", "Blanco", "Azulejo", 3),
     "4221015": Look("Crema", "Ladrillo", "Verde", "TPGT", ("BBBB", "BLLB", "BBBB")),
     "4221014": Look("Ladrillo", "Crema", "Verde", "T", ("A",), "teja"),
     # Paseo de Colón, de Reyes Católicos a la plaza de toros.
@@ -86,7 +88,7 @@ SEEN: dict[str, Look] = {
     "4422704": Look("Crema", "Blanco", "Blanca", "TTPTT", ("FFFFF", "FFFFF", "FFFFF"), "baranda"),
     "4422705": Look("Crema", "Ocre", "Madera", "TTPT", ("FFFF", "FFFF"), "perinolas", "", "Ladrillo", "Azulejo"),
     "4422706": Look("Crema", "Ocre", "Madera", "TT", ("FF", "FF", "FF"), "perinolas", "", "Ladrillo", "Azulejo"),
-    "4621021": Look("Blanco", "Albero", "Madera", "RTTRPRRTTRRR", ("VVVBCCCCBVVV", "VVVVVVVVVVVV"), "teja", "", "Albero"),
+    "4621021": Look("Blanco", "Albero", "Madera", "RTTRSPSRTRRR", ("VVVBCCCCBVVV", "VVVVVVVVVVVV"), "teja"),
     # Casa de la Maestranza y lados de la plaza de toros; su cuerpo central lo modela Blender.
     "4621015": Look("Blanco", "Gris", "Madera", "RRRRRPRRRRR", ("FFFFFFFFFFF",), "balaustrada"),
     "4621014": Look("Blanco", "Albero", "Granate", "R.......GGR", ("V.......VQQ", "V.......V..", "..........."), "teja"),

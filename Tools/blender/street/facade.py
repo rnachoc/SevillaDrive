@@ -135,6 +135,19 @@ def garage() -> list[Part]:
     return [*reveal(2 * w, h, 0.14, sill=False), part("Porton", "Madera", *wood), part("Herrajes", "Hierro", *iron), part("Umbral", "Granito", block((-w, w), (-0.06, 0.24), (-0.4, 0.0), 0.012))]
 
 
+def arched_gate() -> list[Part]:
+    """Portón de paso con las hojas abiertas, bajo un arco de albero con el tímpano blanco del muro."""
+    w, h, spring = 1.3, 2.4, 2.4
+    ring = moulding(arch(2 * w, spring + w), 0.0, 0.22, (-0.05, 0.0))
+    feet = [block((x, x + 0.22), (-0.05, 0.02), (-0.4, 0.02)) for x in (-w - 0.22, w)]
+    lintel = block((-w, w), (-0.03, 0.02), (h, h + 0.10), 0.008)
+    wood = [block((x, x + 0.05), (0.16, 1.02), (0.02, h - 0.03), 0.006) for x in (-w + 0.02, w - 0.07)]
+    wood += [block((x, x + 0.03), (0.22, 0.96), (z, z + 0.12), 0.006) for x in (-w + 0.07, w - 0.10) for z in (0.15, 1.15, 2.1)]
+    dark = [block((-w, w), (1.05, 1.10), (-0.1, h)), *(block((x, x + 0.02), (0.15, 1.05), (-0.1, h)) for x in (-w, w - 0.02)), block((-w, w), (0.15, 1.05), (h - 0.02, h))]
+    return [*reveal(2 * w, h, 0.0, sill=False)[:1], part("Arco", "Recerco", ring, *feet, lintel), part("Hojas", "Madera", *wood), part("Fondo", "Hueco", *dark),
+            part("Umbral", "Granito", block((-w, w), (-0.06, 1.05), (-0.4, 0.0), 0.012))]
+
+
 def window() -> list[Part]:
     return [*reveal(1.0, 1.45), *leaves(1.0, 0.0, 1.45, 2), blind(1.0, 1.44, 0.45)]
 

@@ -25,7 +25,7 @@ SEGMENT_M, REACH_M = 100.0, 48.0
 STRETCHES = (("Plaza de Cuba", 0.0), ("Calle Betis", 100.0), ("Altozano", 765.0), ("Puente de Triana", 930.0), ("Reyes Católicos", 1130.0), ("Paseo de Colón", 1280.0), ("Puente de San Telmo", 2045.0))
 # Clase del inventario de cada pieza de fachada.
 FACADE_GROUPS = {
-    "Ventanas": ("Ventana", "Reja", "ArcoVentana", "Corredera", "ArcoGaleria"), "Puertas": ("Portal", "Garaje"), "Balcones": ("Balcon", "Balconera", "ArcoBalcon", "Corrido", "Cierro", "Mirador", "Terraza"),
+    "Ventanas": ("Ventana", "Reja", "ArcoVentana", "Corredera", "ArcoGaleria"), "Puertas": ("Portal", "Garaje", "PortonArco"), "Balcones": ("Balcon", "Balconera", "ArcoBalcon", "Corrido", "Cierro", "Mirador", "Terraza"),
     "Ornamento": ("Fronton", "Tejadillo", "Remate", "Balaustrada", "BarandaAzotea", "Alero", "PuertaPrincipe", "TorreOro"),
 }
 # Lo que se inventa siempre: comercios, rótulos y toldos.
@@ -33,7 +33,7 @@ INVENTED = {"Comercios": ("Tienda", "TiendaMadera", "TiendaMetal", "TiendaTabern
 URBAN_GROUPS = {
     "Farolas": ("Farola", "FarolaAlta", "FarolaAltozano", "FarolaDoble"), "Semáforos": ("Semaforo", "SemaforoBaculo", "SemaforoBaculoD"), "Señales": ("SenalPaso", "SenalAparcar", "SenalVelocidad"),
     "Bolardos": ("Bolardo", "BolardoFino", "Noray"), "Barandillas": ("Barandilla", "BarandillaPaseo", "BarandillaAltozano"), "Bancos y papeleras": ("Banco", "Papelera", "Buzon"),
-    "Quioscos, paradas y publicidad": ("Quiosco", "PosteParada", "Marquesina", "Mupi"), "Mástiles": ("Mastil", "MastilRojo"), "Contenedores": ("Reciclaje", "Contenedor"), "Bicicletas": ("EstacionBici", "Aparcabicis"),
+    "Quioscos, paradas y publicidad": ("Quiosco", "PosteParada", "Marquesina", "Mupi"), "Mástiles": ("Mastil", "MastilRojo"), "Estatuas": ("EstatuaEcuestre", "EstatuaHombre", "EstatuaDama"), "Contenedores": ("Reciclaje", "Contenedor"), "Bicicletas": ("EstacionBici", "Aparcabicis"),
 }
 # Piezas con un modelo sacado de fotos, y tramos donde esas fotos lo enseñan. El resto lleva un modelo parecido.
 SEEN_MODELS = {"Mastil": {"Paseo de Colón"}, "MastilRojo": {"Paseo de Colón"}, "Farola": {"Calle Betis"}, "Bolardo": {"Calle Betis", "Altozano"}, "FarolaAltozano": {"Altozano"}, "FarolaDoble": {"Paseo de Colón"}, "FarolaAlta": {"Paseo de Colón", "Plaza de Cuba", "Reyes Católicos"}, "BolardoFino": {"Paseo de Colón"},

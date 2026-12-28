@@ -172,3 +172,10 @@ def test_supports_in_a_row_are_flagpoles() -> None:
     assert [p.x for p in found["Mupi"]] == [60]
     assert [p.x for p in found["Mastil"] + found["MastilRojo"]] == [0, 12, 6, 18]
     assert not any(fixtures.flagpoles([]).values())
+
+
+def test_statues_use_a_generic_figure_of_their_kind() -> None:
+    tags = {"artwork_type": "statue"}
+    assert fixtures.amenity(tags | {"name": "Monumento a la Condesa de Barcelona"}) == "EstatuaEcuestre"
+    assert fixtures.amenity(tags) == "EstatuaHombre"
+    assert fixtures.amenity({"artwork_type": "mural"}) is None
