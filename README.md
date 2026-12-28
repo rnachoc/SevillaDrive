@@ -4,7 +4,7 @@ Juego de conducción ambientado en Sevilla, hecho con Unreal Engine 5.9 y C++. U
 
 ![El coche en la calle Betis, con el río a la derecha](docs/capturas/betis.jpg)
 
-**Estado: fase 4 de 7, en curso.** El circuito se puede conducir entero al atardecer, con fachadas, comercios inventados, arbolado, mobiliario urbano, río y farolas encendidas. Todavía no hay tráfico, peatones ni sonido.
+**Estado: fase 4 de 7, terminada, con el rendimiento por mejorar.** El circuito se puede conducir entero al atardecer, con fachadas, comercios inventados, arbolado, mobiliario urbano, río y farolas encendidas. Todavía no hay tráfico, peatones ni sonido.
 
 ## El circuito
 
