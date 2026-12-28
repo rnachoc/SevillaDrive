@@ -20,7 +20,7 @@ import numpy as np  # noqa: E402
 from car import scene  # noqa: E402
 from car.export import _save  # noqa: E402
 from car.parts import Part  # noqa: E402
-from street import bridge, facade, fittings, fixtures, lamps, landmarks, palms, plants, tower, trees  # noqa: E402
+from street import amenities, bridge, bullring, facade, fittings, fixtures, galleries, lamps, landmarks, palms, plants, shopfronts, shops, tower, trees  # noqa: E402
 from street.leaves import Mesh  # noqa: E402
 
 OUT = ROOT / "Art" / "calle"
@@ -32,10 +32,11 @@ KIT: dict[str, Maker] = {
     "Cierro": facade.bay_window, "Corrido": facade.long_balcony, "CorridoLado": facade.long_balcony_end, "Portal": facade.doorway, "Garaje": facade.garage, "Tienda": facade.shop,
     "Toldo": facade.awning, "Alero": facade.eave, "BarandaAzotea": facade.roof_rail, "Remate": facade.finial, "FarolMural": facade.wall_lantern, "Maceta": facade.flowerpot, "Farola": lamps.street_lamp, "FarolaPuente": lamps.bridge_lamp,
     "BarandillaPuente": lamps.bridge_railing, "Pilarote": lamps.bridge_pedestal, "Barandilla": lamps.railing, "Bolardo": lamps.bollard, "Sombrilla": lamps.parasol, "Mesa": lamps.table, "Banco": lamps.bench,
-    **fittings.PIECES, **fixtures.PIECES, **trees.PIECES, **palms.PIECES, **plants.PIECES,
-    **bridge.PIECES, **landmarks.PIECES, **tower.PIECES,
+    **galleries.PIECES, **bullring.PIECES, **fittings.PIECES, **fixtures.PIECES, **amenities.PIECES, **trees.PIECES, **palms.PIECES, **plants.PIECES,
+    **bridge.PIECES, **landmarks.PIECES, **tower.PIECES, **shopfronts.PIECES, **shops.PIECES,
 }
 # Comercios inventados.
+FONTS = ("YesevaOne", "AbrilFatface", "BebasNeue", "Pacifico", "Limelight")
 SIGNS = ("Bar El Altozano", "Taberna La Orilla", "Casa Curro", "Heladería Azahar", "Cerámica La Cava", "Bodega Santa Ana", "Freiduría El Muelle", "Café Alameda",
          "Bar La Noria", "Taberna El Cántaro", "Mesón Los Arcos", "Azulejos El Torno", "Loza Marisma", "Papelería Tinta Fina", "Librería El Faro", "Zapatería Compás",
          "Ultramarinos Rocío", "Frutería La Huerta", "Mercería Encaje", "Farmacia Ribera", "Confitería Canela", "Floristería Jazmín", "Telas Zahara", "Regalos Alborada",
@@ -45,7 +46,7 @@ BOARDS = (("Rotulo", "Letras"), ("RotuloCrema", "LetrasNegras"), ("RotuloVerde",
 # (color lineal, rugosidad, metal, brillo propio)
 LOOKS: dict[str, tuple[tuple[float, float, float], float, float, float]] = {
     "Jamba": ((0.72, 0.70, 0.66), 0.85, 0, 0), "Recerco": ((0.62, 0.36, 0.08), 0.85, 0, 0), "Carpinteria": ((0.05, 0.09, 0.05), 0.45, 0, 0), "CarpinteriaClara": ((0.70, 0.69, 0.65), 0.45, 0, 0),
-    "Madera": ((0.13, 0.055, 0.022), 0.5, 0, 0), "Vidrio": ((0.02, 0.025, 0.03), 0.06, 0, 0), "VidrioComercio": ((0.30, 0.20, 0.10), 0.08, 0, 0.5), "Persiana": ((0.62, 0.60, 0.54), 0.6, 0, 0),
+    "Madera": ((0.13, 0.055, 0.022), 0.5, 0, 0), "MaderaGranate": ((0.14, 0.02, 0.018), 0.45, 0, 0), "MuroBlanco": ((0.70, 0.68, 0.62), 0.85, 0, 0), "MuroAlbero": ((0.56, 0.32, 0.07), 0.85, 0, 0), "Vidrio": ((0.02, 0.025, 0.03), 0.06, 0, 0), "VidrioComercio": ((0.30, 0.20, 0.10), 0.08, 0, 0.5), "Persiana": ((0.62, 0.60, 0.54), 0.6, 0, 0),
     "Hierro": ((0.012, 0.012, 0.014), 0.45, 0.6, 0), "HierroGranate": ((0.14, 0.030, 0.025), 0.45, 0.2, 0), "HierroGris": ((0.46, 0.44, 0.37), 0.55, 0.1, 0), "Granito": ((0.33, 0.32, 0.31), 0.7, 0, 0), "Laton": ((0.60, 0.42, 0.16), 0.3, 1, 0),
     "Lona": ((0.70, 0.66, 0.55), 0.9, 0, 0), "Rotulo": ((0.06, 0.045, 0.03), 0.5, 0, 0), "Letras": ((0.80, 0.66, 0.34), 0.5, 0, 0), "RotuloCrema": ((0.62, 0.56, 0.43), 0.5, 0, 0), "RotuloVerde": ((0.018, 0.065, 0.035), 0.4, 0, 0), "RotuloAzul": ((0.022, 0.055, 0.17), 0.25, 0, 0), "RotuloGranate": ((0.13, 0.016, 0.018), 0.4, 0, 0), "LetrasNegras": ((0.02, 0.018, 0.016), 0.5, 0, 0), "LetrasBlancas": ((0.72, 0.70, 0.64), 0.5, 0, 0), "LuzFarol": ((1.0, 0.72, 0.38), 0.3, 0, 3), "Barro": ((0.40, 0.14, 0.06), 0.8, 0, 0),
     "HojaMaceta": ((0.055, 0.145, 0.028), 0.55, 0, 0), "Flor": ((0.70, 0.025, 0.045), 0.6, 0, 0), "Naranja": ((0.80, 0.25, 0.01), 0.45, 0, 0),
@@ -59,6 +60,7 @@ LOOKS: dict[str, tuple[tuple[float, float, float], float, float, float]] = {
     "ChapaVerde": ((0.018, 0.060, 0.035), 0.45, 0, 0), "ChapaAmarilla": ((0.72, 0.42, 0.015), 0.45, 0, 0), "LuzApagadaRoja": ((0.12, 0.008, 0.006), 0.25, 0, 0), "LuzApagadaAmbar": ((0.14, 0.055, 0.005), 0.25, 0, 0), "LuzVerde": ((0.05, 1.0, 0.45), 0.3, 0, 3),
     "SenalAzul": ((0.010, 0.075, 0.33), 0.35, 0, 0), "SenalBlanca": ((0.78, 0.78, 0.76), 0.35, 0, 0), "SenalRoja": ((0.52, 0.012, 0.012), 0.35, 0, 0), "SenalNegra": ((0.012, 0.012, 0.012), 0.4, 0, 0),
     "Zinc": ((0.42, 0.43, 0.43), 0.5, 1, 0), "Chapa": ((0.62, 0.61, 0.57), 0.5, 0, 0), "Goma": ((0.02, 0.02, 0.02), 0.6, 0, 0),
+    "Interior": ((0.5, 0.4, 0.3), 0.6, 0, 0), "Luna": ((0.10, 0.12, 0.14), 0.05, 0, 0),
 }
 
 
@@ -66,18 +68,38 @@ def paint(neutral: bool) -> dict[str, bpy.types.Material]:
     if neutral:
         clay = scene.material("Neutro", (0.42, 0.42, 0.42), 0.55)
         return {name: clay for name in LOOKS}
-    return {name: scene.material(name, color, rough, metal, glow=glow) for name, (color, rough, metal, glow) in LOOKS.items()}
+    looks = {name: scene.material(name, color, rough, metal, glow=glow) for name, (color, rough, metal, glow) in LOOKS.items()}
+    lit(looks["Interior"])
+    return looks
 
 
-def lettering(text: str, material: bpy.types.Material) -> bpy.types.Object:
+def lit(material: bpy.types.Material) -> None:
+    """Enseña el color ya iluminado de los interiores, que viaja en sus coordenadas."""
+    tree = material.node_tree
+    shader = tree.nodes["Principled BSDF"]
+    split = [tree.nodes.new("ShaderNodeSeparateXYZ") for _ in range(2)]
+    for layer, node in zip(("Textura", "Copa"), split):
+        source = tree.nodes.new("ShaderNodeUVMap")
+        source.uv_map = layer
+        tree.links.new(source.outputs["UV"], node.inputs["Vector"])
+    color = tree.nodes.new("ShaderNodeCombineColor")
+    for output, target in ((split[0].outputs["X"], "Red"), (split[0].outputs["Y"], "Green"), (split[1].outputs["X"], "Blue")):
+        tree.links.new(output, color.inputs[target])
+    tree.links.new(color.outputs["Color"], shader.inputs["Emission Color"])
+    shader.inputs["Emission Strength"].default_value = 1.0
+    shader.inputs["Base Color"].default_value = (0, 0, 0, 1)
+
+
+def lettering(text: str, material: bpy.types.Material, font: str) -> bpy.types.Object:
     """Letras en relieve, centradas en la tabla del rótulo."""
     curve = bpy.data.curves.new("Letras", "FONT")
+    curve.font = bpy.data.fonts.load(str(ROOT / "Art" / "fuentes" / f"{font}-Regular.ttf"), check_existing=True)
     curve.body, curve.align_x, curve.align_y, curve.size, curve.extrude, curve.resolution_u = text, "CENTER", "CENTER", 0.24, 0.006, 3
     source = bpy.data.objects.new("Letras", curve)
     bpy.context.collection.objects.link(source)
     bpy.context.view_layer.update()
     mesh = source.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    fit = min(1.0, 1.95 / source.dimensions.x)
+    fit = min(1.95 / source.dimensions.x, 0.27 / source.dimensions.y)
     points = [(v.co.x * fit, -0.045 - v.co.z, v.co.y * fit + 0.22) for v in mesh.vertices]
     result = scene.add_mesh("Letras", points, [tuple(p.vertices) for p in mesh.polygons], material)
     bpy.data.objects.remove(source)
@@ -116,7 +138,7 @@ def build(name: str, looks: dict[str, bpy.types.Material]) -> list[bpy.types.Obj
         elif any(isinstance(p, Mesh) for p in parts):
             planar_uvs(obj)
     if name.startswith("Rotulo"):
-        objects.append(lettering(SIGNS[sign], looks[letters]))
+        objects.append(lettering(SIGNS[sign], looks[letters], FONTS[sign * 3 % len(FONTS) if sign % 4 else sign // 4 % len(FONTS)]))
     return objects
 
 
@@ -175,7 +197,7 @@ def export(names: Sequence[str]) -> None:
         objects = build(name, paint(False))
         counts[name] = {"triangles": sum(len(p.vertices) - 2 for obj in objects for p in obj.data.polygons), "materials": sorted({obj.data.materials[0].name for obj in objects}), "own_uvs": any(obj.data.uv_layers for obj in objects)}
         _save(OUT / f"SM_{name}.fbx", objects)
-    lights = lamps.LIGHTS | fixtures.LIGHTS
+    lights = lamps.LIGHTS | amenities.LIGHTS
     known = json.loads((OUT / "kit.json").read_text(encoding="utf-8"))["pieces"] if (OUT / "kit.json").exists() else {}
     known = {name: data for name, data in known.items() if name in KIT or name.startswith("Rotulo")}
     looks = {name: {"color": color, "roughness": rough, "metallic": metal, "glow": glow} for name, (color, rough, metal, glow) in LOOKS.items()}

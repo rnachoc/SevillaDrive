@@ -69,7 +69,7 @@ def test_signs_and_signals_face_the_street() -> None:
 
 
 def test_lights_sit_inside_their_lamp() -> None:
-    lights = build_street.lamps.LIGHTS | build_street.fixtures.LIGHTS
+    lights = build_street.lamps.LIGHTS | build_street.amenities.LIGHTS
     for name, spots in lights.items():
         if name not in build_street.KIT:
             continue
@@ -80,3 +80,9 @@ def test_lights_sit_inside_their_lamp() -> None:
 
 def test_lawn_is_mown_and_bank_grows_tall() -> None:
     assert _box("Cesped")[1][2] < 0.12 < 0.3 < _box("Matojo")[1][2]
+
+
+def test_the_shutter_is_a_closed_solid() -> None:
+    slats = next(p for p in build_street.KIT["TiendaCerrada"]() if p.name == "Lamas")
+    edges = [frozenset(pair) for face in slats.faces for pair in zip(face, (*face[1:], face[0]))]
+    assert all(edges.count(edge) == 2 for edge in set(edges))

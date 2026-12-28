@@ -1,4 +1,4 @@
-"""Mobiliario de la vía pública: semáforos, señales, papeleras, tapas, alcorques y farolas altas. Medidas de catálogo, ±10 %, y sin marcas."""
+"""Mobiliario de la vía pública: semáforos, señales, papeleras, tapas y alcorques. Medidas de catálogo, ±10 %, y sin marcas."""
 
 from collections.abc import Callable
 
@@ -123,13 +123,6 @@ def tree_pit() -> list[Part]:
     return [part("Cerco", "Granito", *kerb), part("Tierra", "TierraAlcorque", (points, faces))]
 
 
-def tall_lamp() -> list[Part]:
-    """Farola de avenida: columna troncocónica de 9 m con brazo y luminaria plana. Modelo supuesto."""
-    pole = [column([(0.16, -0.1), (0.16, 0.02), (0.095, 0.03), (0.090, 1.1), (0.085, 1.12), (0.050, 8.7), (0.0, 8.72)], segments=20), tube(curved([(0, 0, 8.55), (0, -0.35, 8.95), (0, -1.05, 9.08), (0, -1.75, 9.12)]), 0.032, 10)]
-    head = sweep([np.array([(-w, y, z), (w, y, z), (w * 0.9, y, z + h), (-w * 0.9, y, z + h)]) for y, w, z, h in ((-1.62, 0.07, 9.085, 0.07), (-1.75, 0.13, 9.07, 0.09), (-2.25, 0.14, 9.08, 0.07), (-2.38, 0.09, 9.095, 0.035))])
-    return [part("Columna", "GrisFarola", *pole, head), part("Luz", "LuzFarol", block((-0.10, 0.10), (-2.22, -1.80), (9.062, 9.078), 0.002))]
-
-
 def mooring() -> list[Part]:
     """Noray de fundición."""
     return [part("Noray", "Fundicion", lathe([(0.0, 0.44), (0.12, 0.43), (0.17, 0.38), (0.165, 0.32), (0.10, 0.27), (0.085, 0.12), (0.13, 0.04), (0.20, 0.02), (0.20, -0.05)], (0, 0, 0), (1e-9, 0, 1), 28))]
@@ -150,6 +143,5 @@ def guard_rail() -> list[Part]:
 
 PIECES: dict[str, Callable[[], list[Part]]] = {
     "Semaforo": traffic_light, "Papelera": bin_, "SenalPaso": crossing_sign, "SenalAparcar": parking_sign, "SenalVelocidad": speed_sign, "TapaRedonda": manhole, "Arqueta": hatch,
-    "Imbornal": drain, "Alcorque": tree_pit, "FarolaAlta": tall_lamp, "Noray": mooring, "Buzon": mail_box, "BarandillaPaseo": guard_rail,
+    "Imbornal": drain, "Alcorque": tree_pit, "Noray": mooring, "Buzon": mail_box, "BarandillaPaseo": guard_rail,
 }
-LIGHTS = {"FarolaAlta": [(0.0, -2.0, 8.9)]}
