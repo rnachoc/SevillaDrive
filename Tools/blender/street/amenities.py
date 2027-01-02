@@ -6,7 +6,7 @@ import numpy as np
 
 from car.parts import Part, Solid, lathe, sweep
 
-from .fixtures import _disc, _head
+from .fixtures import UNLIT, _disc, _head
 from .lamps import _scroll, lantern, post
 from .shapes import bar, block, column, curved, moved, part, ring, tube
 
@@ -69,7 +69,7 @@ def _gantry(side: float) -> list[Part]:
     """Báculo verde de semáforo, con el brazo en curva sobre la calzada."""
     arm = curved([(0, 0, 1.0), (0, 0, 4.6), (side * 0.55, 0, 5.65), (side * 1.9, 0, 5.85), (side * 4.1, 0, 5.85)])
     pole = [column([(0.13, -0.1), (0.13, 0.03), (0.075, 0.04), (0.075, 1.02), (0.0, 1.03)], segments=18), tube(arm, 0.062, 10), block((side * 3.95 - 0.03, side * 3.95 + 0.03), (-0.08, 0.02), (5.55, 5.95), 0.006)]
-    colors = ("LuzApagadaRoja", "LuzApagadaAmbar", "LuzVerde")
+    colors = UNLIT
     high = [p._replace(name=f"Alto{p.name}", vertices=np.asarray(p.vertices) + (side * 3.95, 0.02, 0.0)) for p in _head(5.05, colors, 0.30, -0.26)]
     screen = sweep([np.array([(side * 3.95 - w, y, 4.93), (side * 3.95 + w, y, 4.93), (side * 3.95 + w, y, 6.30), (side * 3.95 - w, y, 6.30)]) for w, y in ((0.36, -0.085), (0.36, -0.075))])
     return [part("Baculo", "ChapaVerde", *pole), part("Pantalla", "Chasis", screen), *high, *_head(2.35, colors, 0.21, -0.27)]

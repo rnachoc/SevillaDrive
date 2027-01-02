@@ -20,7 +20,7 @@ import numpy as np  # noqa: E402
 from car import scene  # noqa: E402
 from car.export import _save  # noqa: E402
 from car.parts import Part  # noqa: E402
-from street import amenities, bridge, bullring, facade, fittings, fixtures, galleries, lamps, landmarks, palms, plants, shopfronts, shops, statues, tower, trees  # noqa: E402
+from street import amenities, bridge, bullring, facade, fittings, fixtures, galleries, lamps, landmarks, palms, plants, shopfronts, shops, statues, tower, trees, vehicles  # noqa: E402
 from street.leaves import Mesh  # noqa: E402
 
 OUT = ROOT / "Art" / "calle"
@@ -33,7 +33,7 @@ KIT: dict[str, Maker] = {
     "Toldo": facade.awning, "Alero": facade.eave, "BarandaAzotea": facade.roof_rail, "Remate": facade.finial, "FarolMural": facade.wall_lantern, "Maceta": facade.flowerpot, "Farola": lamps.street_lamp, "FarolaPuente": lamps.bridge_lamp,
     "BarandillaPuente": lamps.bridge_railing, "Pilarote": lamps.bridge_pedestal, "Barandilla": lamps.railing, "Bolardo": lamps.bollard, "Sombrilla": lamps.parasol, "Mesa": lamps.table, "Banco": lamps.bench,
     **galleries.PIECES, **bullring.PIECES, **fittings.PIECES, **fixtures.PIECES, **amenities.PIECES, **trees.PIECES, **palms.PIECES, **plants.PIECES,
-    **bridge.PIECES, **landmarks.PIECES, **tower.PIECES, **shopfronts.PIECES, **shops.PIECES,
+    **bridge.PIECES, **landmarks.PIECES, **tower.PIECES, **shopfronts.PIECES, **shops.PIECES, **vehicles.PIECES,
 }
 # Comercios inventados.
 FONTS = ("YesevaOne", "AbrilFatface", "BebasNeue", "Pacifico", "Limelight")
@@ -57,10 +57,19 @@ LOOKS: dict[str, tuple[tuple[float, float, float], float, float, float]] = {
     "LadrilloTallado": ((0.36, 0.13, 0.055), 0.85, 0, 0), "Azulejo": ((0.16, 0.22, 0.34), 0.2, 0, 0), "Roca": ((0.16, 0.14, 0.11), 0.9, 0, 0),
     "Tapial": ((0.48, 0.385, 0.265), 0.9, 0, 0), "LadrilloTorre": ((0.40, 0.285, 0.185), 0.9, 0, 0), "AzulejoVerde": ((0.03, 0.20, 0.13), 0.2, 0, 0), "Dorado": ((0.56, 0.36, 0.075), 0.35, 0, 0), "MaderaTorre": ((0.075, 0.038, 0.022), 0.6, 0, 0), "VidrioTorre": ((0.02, 0.025, 0.03), 0.08, 0, 0), "Hueco": ((0.012, 0.011, 0.010), 0.9, 0, 0),
     "Chasis": ((0.018, 0.018, 0.018), 0.55, 0, 0), "Galvanizado": ((0.38, 0.39, 0.40), 0.45, 1, 0), "GrisFarola": ((0.12, 0.125, 0.13), 0.45, 0.3, 0), "Fundicion": ((0.055, 0.052, 0.050), 0.55, 0.8, 0), "TierraAlcorque": ((0.13, 0.085, 0.050), 0.95, 0, 0),
-    "ChapaVerde": ((0.018, 0.060, 0.035), 0.45, 0, 0), "ChapaAmarilla": ((0.72, 0.42, 0.015), 0.45, 0, 0), "LuzApagadaRoja": ((0.12, 0.008, 0.006), 0.25, 0, 0), "LuzApagadaAmbar": ((0.14, 0.055, 0.005), 0.25, 0, 0), "LuzVerde": ((0.05, 1.0, 0.45), 0.3, 0, 3),
+    "ChapaVerde": ((0.018, 0.060, 0.035), 0.45, 0, 0), "ChapaAmarilla": ((0.72, 0.42, 0.015), 0.45, 0, 0), "LuzApagadaRoja": ((0.12, 0.008, 0.006), 0.25, 0, 0), "LuzApagadaAmbar": ((0.14, 0.055, 0.005), 0.25, 0, 0), "LuzApagadaVerde": ((0.006, 0.09, 0.03), 0.25, 0, 0), "LuzRoja": ((0.90, 0.03, 0.02), 0.25, 0, 5.0), "LuzAmbar": ((0.95, 0.40, 0.01), 0.25, 0, 5.0), "LuzVerde": ((0.05, 1.0, 0.45), 0.3, 0, 3),
     "SenalAzul": ((0.010, 0.075, 0.33), 0.35, 0, 0), "SenalBlanca": ((0.78, 0.78, 0.76), 0.35, 0, 0), "SenalRoja": ((0.52, 0.012, 0.012), 0.35, 0, 0), "SenalNegra": ((0.012, 0.012, 0.012), 0.4, 0, 0),
     "Zinc": ((0.42, 0.43, 0.43), 0.5, 1, 0), "Chapa": ((0.62, 0.61, 0.57), 0.5, 0, 0), "Goma": ((0.02, 0.02, 0.02), 0.6, 0, 0),
     "Interior": ((0.5, 0.4, 0.3), 0.6, 0, 0), "Luna": ((0.10, 0.12, 0.14), 0.05, 0, 0),
+    "PinturaTrafico": ((0.30, 0.31, 0.33), 0.28, 0.35, 0), "LunaTrafico": ((0.012, 0.014, 0.016), 0.06, 0, 0), "LuzCruce": ((0.90, 0.88, 0.80), 0.2, 0, 4.0), "PilotoTrafico": ((0.30, 0.008, 0.006), 0.2, 0, 0.6),
+    "LlantaTrafico": ((0.34, 0.35, 0.36), 0.32, 0.9, 0), "RojoBus": ((0.42, 0.018, 0.016), 0.3, 0, 0), "LuzTaxi": ((0.10, 0.75, 0.20), 0.3, 0, 2.0),
+}
+
+
+# Dónde van las lentes de cada semáforo, cabeza a cabeza: (x, y, z, radio) en metros.
+SIGNAL_LENSES = {
+    "Semaforo": [fixtures.head_lenses(0.0, 2.35, 0.21, -0.25)],
+    **{name: [fixtures.head_lenses(side * 3.95, 5.05, 0.30, -0.24), fixtures.head_lenses(0.0, 2.35, 0.21, -0.27)] for name, side in (("SemaforoBaculo", -1.0), ("SemaforoBaculoD", 1.0))},
 }
 
 
@@ -201,7 +210,7 @@ def export(names: Sequence[str]) -> None:
     known = json.loads((OUT / "kit.json").read_text(encoding="utf-8"))["pieces"] if (OUT / "kit.json").exists() else {}
     known = {name: data for name, data in known.items() if name in KIT or name.startswith("Rotulo")}
     looks = {name: {"color": color, "roughness": rough, "metallic": metal, "glow": glow} for name, (color, rough, metal, glow) in LOOKS.items()}
-    (OUT / "kit.json").write_text(json.dumps({"pieces": known | counts, "lights": lights, "bridge": bridge.places(), "looks": looks}, indent=1), encoding="utf-8")
+    (OUT / "kit.json").write_text(json.dumps({"pieces": known | counts, "lights": lights, "bridge": bridge.places(), "vehicles": vehicles.sizes(), "signals": SIGNAL_LENSES, "looks": looks}, indent=1), encoding="utf-8")
 
 
 def main() -> None:

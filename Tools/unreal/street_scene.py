@@ -17,7 +17,7 @@ Shape = unreal.NaniteShapePreservation
 # Se alargan solo a lo largo; el resto se escala entero.
 STRETCHED = {"Corrido", "Barandilla", "BarandillaPuente", "BarandaAzotea", "Balaustrada", "Mirador", "Terraza", "Alero", "PuenteVano", "Cables", "BarandillaPaseo", "BarandillaAltozano"}
 # Chocan con toda su caja.
-SOLID = {"Bolardo", "Pilarote", "Barandilla", "BarandillaPuente", "BarandillaPaseo", "BarandillaAltozano", "Banco", "BolardoFino", "Quiosco", "Mupi", "Reciclaje", "Contenedor", "EstatuaEcuestre", "EstatuaHombre", "EstatuaDama"}
+SOLID = {"Bolardo", "Pilarote", "Barandilla", "BarandillaPuente", "BarandillaPaseo", "BarandillaAltozano", "Banco", "BolardoFino", "Quiosco", "Mupi", "Reciclaje", "Contenedor", "EstatuaEcuestre", "EstatuaHombre", "EstatuaDama", "CocheCompacto", "CocheBerlina", "CocheTodocamino", "CocheFurgoneta"}
 # Chocan con un poste centrado: medio ancho y altura, en cm.
 POSTS = {"Farola": (12, 300), "FarolaPuente": (25, 300), "Sombrilla": (6, 220), "Mesa": (40, 75),
          "FarolaAlta": (12, 800), "FarolaDoble": (33, 300), "FarolaAltozano": (26, 300), "Semaforo": (6, 330), "SemaforoBaculo": (8, 450), "SemaforoBaculoD": (8, 450), "PosteParada": (4, 270), "Mastil": (8, 600), "MastilRojo": (8, 600), "SenalPaso": (4, 270), "SenalAparcar": (4, 270), "SenalVelocidad": (4, 270), "Papelera": (18, 110), "Buzon": (22, 130), "Noray": (18, 44)}
@@ -156,6 +156,9 @@ def place_street(track: Track, kit: dict, meshes: dict, materials: dict) -> int:
         actor = holder(track, label)
         for key, rows in read(file).items():
             name = key.split("|")[0]
+            # Los coches aparcados los pone traffic_scene.
+            if name == "Aparcado":
+                continue
             transforms = [transform(name, unreal.Vector(x, y, z), yaw, factor) for x, y, z, yaw, factor in rows]
             component = add(actor, key, transforms, meshes, materials)
             if name in GRASS:

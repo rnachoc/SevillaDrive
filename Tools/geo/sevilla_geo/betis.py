@@ -263,6 +263,24 @@ def bay_paving(surface: Any) -> Array:
     return np.concatenate([drape(p, lambda xs, ys: surface(xs, ys) + BAY_LIFT_M) for p in pieces])
 
 
+PARKED_STEP_M = 5.6
+# Hueco que se deja a los lados de un paso de peatones.
+PARKED_GAP_M = 7.0
+
+
+def parked(street: Street, spots: Array) -> list[Place]:
+    """Coches en las bandas de aparcamiento, mirando en el sentido real de la calle. Qué huecos están ocupados es inventado."""
+    result = []
+    for low, high, rows, inward in BAYS:
+        s = np.arange(low + PARKED_STEP_M / 2, high - PARKED_STEP_M / 2, PARKED_STEP_M)
+        points, ahead = at(s, table(rows, s) + inward * BAY_WIDTH_M / 2), at(s + 0.5, table(rows, s + 0.5) + inward * BAY_WIDTH_M / 2)
+        yaws = np.degrees(np.arctan2(*(points - ahead).T[::-1]))
+        for k, (point, yaw, z) in enumerate(zip(points, yaws, street.axis_height(s))):
+            if (k * 7 + int(low)) % 5 and np.hypot(*(spots - point).T).min() > PARKED_GAP_M:
+                result.append(Place(*point.round(3).tolist(), round(float(z), 3), round(float(yaw), 2)))
+    return result
+
+
 # Mobiliario. Capas de la cartografía municipal: árboles en alcorque y sueltos, palmeras, farolas y pivotes.
 TREES = ("198157", "168153")
 LAMPS, BOLLARDS = "168116", "198171"

@@ -56,6 +56,17 @@ Descargadas el 27-12-2026 con el mismo script y también de [Poly Haven](https:/
 
 Los árboles y las palmeras los genera `Tools/blender/street/` desde cero: no hay modelos de vegetación externos.
 
+## Personajes
+
+Descargados el 28-12-2026 de [MakeHuman Community](https://static.makehumancommunity.org/about/license.html). Los paquetes son CC0: cuerpos, pieles, ropa, pelo y ojos. [MPFB](https://extensions.blender.org/add-ons/mpfb/) 2.0.18 (GPL-3.0 o posterior) es solo la herramienta de Blender que los monta: no se distribuye ni entra en el juego. Las animaciones son propias (`Tools/blender/people/gait.py`).
+
+| Paquete | Uso |
+|---|---|
+| `makehuman_system_assets_cc0` | Pieles, ojos, cejas, pelo, zapatos y ropa |
+| `shirts01_cc0`, `pants01_cc0` | Más ropa |
+
+Los ocho peatones son personajes genéricos generados con parámetros: no retratan a nadie.
+
 ## Tipografías de los rótulos
 
 Descargadas el 27-12-2026 de [Google Fonts](https://github.com/google/fonts/tree/main/ofl), licencia [SIL Open Font License 1.1](https://openfontlicense.org). Están en `Art/fuentes/` con su licencia al lado. Blender las convierte en geometría: el juego no lleva las fuentes.

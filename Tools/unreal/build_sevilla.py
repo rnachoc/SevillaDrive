@@ -18,6 +18,7 @@ if HERE not in sys.path:
 from build_test_track import Track, assets, save
 from street_materials import build_materials
 from street_scene import MARK, fingerprint, import_pieces, place_bridge, place_street, place_trees, read_kit, sunset
+from traffic_scene import place_parked, place_traffic
 
 DATA = os.path.join(HERE, "..", "geo", "data", "out")
 MESHES = "/Game/Sevilla/Meshes"
@@ -91,6 +92,8 @@ def build_map(meshes: list[unreal.StaticMesh], pieces: dict[str, unreal.StaticMe
     place_route(track, circuit)
     total = place_street(track, kit, pieces, materials) + place_trees(track, pieces, materials)
     place_bridge(track, kit, pieces, materials)
+    total += place_parked(track, kit, pieces, materials)
+    place_traffic(track, kit, pieces)
     sunset(track)
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     world.get_world_settings().set_editor_property("kill_z", circuit["water_level_cm"] - FALL_DEPTH_M / CM_TO_M)

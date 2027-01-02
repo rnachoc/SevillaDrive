@@ -14,8 +14,10 @@ public class SevillaDriveEditor : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
 			"AssetRegistry",
+			"Json",
 			"MeshDescription",
 			"PhysicsCore",
+			"SevillaDrive",
 			"SkeletalMeshUtilitiesCommon",
 			"StaticMeshDescription",
 			"UnrealEd"

@@ -126,7 +126,7 @@ SURFACE_LOOKS = {
 # Luz que deja pasar la hoja de cada especie: las finas, más.
 TREE_LEAVES = {"HojaMaceta": 0.6, "Flor": 0.8, "HojaNaranjo": 0.55, "HojaTipuana": 0.95, "HojaJacaranda": 1.0, "HojaPlatano": 0.95, "HojaFrondoso": 0.6, "HojaArbolito": 0.85, "HojaCipres": 0.2, "HojaPino": 0.3, "HojaPalma": 0.45, "HojaAbanico": 0.6, "HojaSeca": 0.3, "HojaHierba": 0.7, "HojaPaja": 0.5}
 # Brillo propio de cada luz.
-GLOWS = {"LuzFarol": 8.0, "LuzVerde": 3.0}
+GLOWS = {"LuzFarol": 8.0, "LuzVerde": 3.0, "LuzRoja": 5.0, "LuzAmbar": 5.0, "LuzCruce": 3.0, "LuzTaxi": 2.0, "PilotoTrafico": 0.6}
 WOODS = {"Verde": (0.022, 0.075, 0.035), "Madera": (0.13, 0.055, 0.022), "Blanca": (0.62, 0.61, 0.57), "Negra": (0.018, 0.018, 0.018), "Azul": (0.05, 0.11, 0.27), "Granate": (0.14, 0.02, 0.018)}
 # Maderas barnizadas: enseñan la veta. El resto va pintado y solo se nota el relieve.
 VARNISHED = {"Madera"}
@@ -250,6 +250,26 @@ def piece_master(name: str) -> unreal.Material:
     return material
 
 
+def car_paint_master() -> unreal.Material:
+    """Pintura de los coches de tráfico: el color de cada uno viaja en los tres primeros datos de su instancia."""
+    material = begin("M_PinturaTrafico")
+    color = node(material, unreal.MaterialExpressionPerInstanceCustomData3Vector, data_index=0, const_default_value=unreal.LinearColor(0.30, 0.31, 0.33, 1.0))
+    wire(color, Property.MP_BASE_COLOR)
+    wire(scalar(material, "Rugosidad", 0.28), Property.MP_ROUGHNESS)
+    wire(scalar(material, "Metal", 0.35), Property.MP_METALLIC)
+    return material
+
+
+def tail_light_master() -> unreal.Material:
+    """Piloto trasero: el cuarto dato de la instancia vale uno al frenar."""
+    material = begin("M_Piloto")
+    wire(vector(material, "Color", (0.30, 0.008, 0.006)), Property.MP_BASE_COLOR)
+    wire(scalar(material, "Rugosidad", 0.2), Property.MP_ROUGHNESS)
+    brake = node(material, unreal.MaterialExpressionPerInstanceCustomData, data_index=3, const_default_value=0.0)
+    wire(custom(material, "return float3(1.0, 0.02, 0.01) * (0.5 + 5.0 * B);", 3, B=brake), Property.MP_EMISSIVE_COLOR)
+    return material
+
+
 def leaf_master() -> unreal.Material:
     """Hoja con nervio, tono propio y viento. La segunda coordenada trae el sitio en la copa y cuánto se mueve."""
     material = begin("M_HojaArbol")
@@ -370,14 +390,15 @@ def pieces(looks: dict[str, dict], done: set[str], textures: dict[tuple[str, str
     physical = load(f"{COMMON}/PM_Asphalt")
     solid, tree = finish(piece_master("M_Pieza"), physical, True), finish(leaf_master(), physical, True)
     result = {"VidrioComercio": finish(interior("M_Escaparate", SHOP, "return 0.012;", 0.30), physical), "Vidrio": finish(interior("M_Vidrio", INSIDE, CURTAIN, 0.22), physical),
-              "Interior": finish(room_master(), physical, True), "Luna": finish(pane_master(), physical, opaque=False)}
+              "Interior": finish(room_master(), physical, True), "Luna": finish(pane_master(), physical, opaque=False),
+              "PinturaTrafico": finish(car_paint_master(), physical), "PilotoTrafico": finish(tail_light_master(), physical)}
     for name, look in looks.items():
         if name in done or name in result:
             continue
         if name in TREE_LEAVES:
             result[name] = instance(name, tree, {"Rugosidad": look["roughness"], "Secas": 0.0 if name in ("HojaSeca", "HojaPaja", "Flor") else 0.03, "Traslucidez": TREE_LEAVES[name]}, {"Color": look["color"]})
         else:
-            result[name] = instance(name, solid, {"Rugosidad": look["roughness"], "Metal": look["metallic"], "Brillo": GLOWS.get(name, 0.0)}, {"Color": look["color"]} | ({"Luz": look["color"]} if name == "LuzVerde" else {}))
+            result[name] = instance(name, solid, {"Rugosidad": look["roughness"], "Metal": look["metallic"], "Brillo": GLOWS.get(name, 0.0)}, {"Color": look["color"]} | ({"Luz": look["color"]} if name in GLOWS and name != "LuzFarol" else {}))
     result |= {f"Comercio{ware}": instance(f"Comercio{ware}", result["VidrioComercio"], {"Genero": ware, "Brillo": glow}, {"Luz": color}) for ware, (glow, color) in enumerate(SHOP_LIGHTS)}
     canvas = finish(canvas_master(textures), physical)
     return result | {f"Lona{name}": instance(f"Lona{name}", canvas, {"Rayas": float(name in STRIPED)}, {"Tinte": color}) for name, color in CANVAS.items()}

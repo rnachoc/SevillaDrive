@@ -9,8 +9,9 @@ from typing import Any
 
 import numpy as np
 import shapely
+import shapely.ops
 
-from . import betis, catastro, facades, fixtures, ground, marks, municipal, osm, streets, terrain, trees
+from . import betis, catastro, facades, fixtures, footpaths, ground, marks, municipal, osm, streets, terrain, traffic, trees
 from .config import AREA, ORIGIN, OUT_DIR, RAW_DIR
 from .download import FURNITURE_FILE, GREEN_FILE, STATUE_FILE
 from .mesh import M_TO_CM, Part, cut, meet, write_parts
@@ -21,6 +22,8 @@ CIRCUIT_STEP_M = 4.0
 MODELLED_BRIDGE = "Puente de Isabel II"
 # Hasta dónde se pintan marcas viales a los lados del circuito.
 PAINTED_M = 160.0
+# Tramo de Betis, Pureza y el Altozano sin tráfico en marcha: es de un carril y va contra el circuito.
+QUIET_M = (28.0, 866.0)
 
 # Paradas en metros locales, en el orden del recorrido.
 CIRCUIT_STOPS = {
@@ -84,18 +87,34 @@ def greenery(surfaces: Sequence[tuple], layers: Sequence[tuple], grove: Mapping[
     return {"Cesped": fixtures.tufts(lawn, 0.60, circuit, walk, (0.75, 1.25)), "Matojo": fixtures.tufts(bank, 1.05, circuit, heights.on_ground, (0.6, 1.4)), "Alcorque": fixtures.tree_pits(grove, soft, circuit)}
 
 
-def write_circuit(circuit: shapely.LineString, regions: ground.Regions, heights: ground.SurfaceHeights, level: float) -> None:
-    points = shapely.get_coordinates(circuit.interpolate(np.arange(0.0, circuit.length, CIRCUIT_STEP_M)))
+def surface(regions: ground.Regions, heights: ground.SurfaceHeights, dry: Callable) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
+    """Cota de lo que se pisa: el tablero en los puentes y `dry` en el resto."""
+    deck = shapely.union_all([regions.deck_road, regions.deck_side])
+    shapely.prepare(deck)
+    return lambda xs, ys: np.where(shapely.intersects_xy(deck, xs, ys), heights.on_deck(xs, ys), dry(xs, ys))
+
+
+def write_circuit(circuit: shapely.LineString, line: np.ndarray, height: Callable, level: float) -> None:
+    points = shapely.get_coordinates(shapely.LineString(line).interpolate(np.linspace(0.0, 1.0, int(circuit.length / CIRCUIT_STEP_M), endpoint=False), normalized=True))
     xs, ys = points.T
-    on_deck = shapely.intersects(shapely.union_all([regions.deck_road, regions.deck_side]), shapely.points(points))
-    z = np.where(on_deck, heights.on_deck(xs, ys), heights.on_ground(xs, ys))
-    route = np.round(np.column_stack([xs, -ys, z]) * M_TO_CM, 1)
+    route = np.round(np.column_stack([xs, -ys, height(xs, ys)]) * M_TO_CM, 1)
     document = {"length_m": round(circuit.length, 1), "water_level_cm": level * M_TO_CM, "points_cm": route.tolist()}
     (OUT_DIR / "circuit.json").write_text(json.dumps(document), encoding="utf-8")
 
 
+def write_traffic(net: traffic.Network, roads: Sequence[osm.Road], spots: np.ndarray, regions: ground.Regions, circuit: shapely.LineString, places: Mapping[str, Sequence[betis.Place]], heights: ground.SurfaceHeights, walk: Callable) -> str:
+    """Carriles, semáforos y recorridos de los peatones. Sale de OSM y de las bandas de aparcamiento de Betis; no lleva datos del Catastro."""
+    paved = shapely.union_all([regions.road, regions.deck_road], grid_size=ground.SNAP_M)
+    routes = footpaths.walks(paved, shapely.union_all([regions.land, regions.deck_side], grid_size=ground.SNAP_M), circuit.buffer(footpaths.NEAR_M))
+    passes, net = footpaths.regulated(footpaths.crossings(spots, [r.line for r in roads], [r.width for r in roads], routes, net), net)
+    document = traffic.document(net, surface(regions, heights, heights.on_ground)) | footpaths.document(routes, passes, surface(regions, heights, walk))
+    document["posts"] = traffic.posts(places, net)
+    (OUT_DIR / "traffic.json").write_text(json.dumps(document, separators=(",", ":")), encoding="utf-8")
+    return f"tráfico: {len(net.lanes)} carriles, {len(net.controllers)} cruces con semáforo, {len(document['posts'])} postes, {len(routes)} recorridos a pie y {len(passes)} pasos"
+
+
 def build_ground() -> str:
-    """Escribe ground.svq, circuit.json, street.json, trees.json, urban.json y bridge.json, derivados de OSM, el IGN, la cartografía y el inventario de árboles municipales."""
+    """Escribe ground.svq, circuit.json, street.json, trees.json, urban.json, traffic.json y bridge.json, derivados de OSM, el IGN, la cartografía y el inventario de árboles municipales."""
     data = osm.load(RAW_DIR / "osm.json")
     dtm = terrain.load(RAW_DIR / "mdt05.asc")
     area = local_area()
@@ -130,7 +149,7 @@ def build_ground() -> str:
     parts.append(Part("SM_MarcasCalles", "Pintura", streets.paint(data, roads, spots, lines[streets.MARKS], regions.road, shapely.union_all([street.zone, marks.road()]), circuit.buffer(PAINTED_M), regions.deck_road, heights)))
     count = write_parts(OUT_DIR / "ground.svq", parts)
     symbols = municipal.symbols(municipal.sheet_paths(RAW_DIR), betis.SYMBOLS | {code: size for code, (_, size) in fixtures.CODES.items()})
-    write_places(OUT_DIR / "street.json", betis.furniture(street, symbols, heights.on_ground))
+    write_places(OUT_DIR / "street.json", betis.furniture(street, symbols, heights.on_ground) | {"Aparcado": betis.parked(street, spots)})
     grove, planted = plant(symbols, regions, walk)
     write_places(OUT_DIR / "trees.json", grove)
     site = fixtures.Site(regions.road, shapely.union_all([own, regions.deck_road, regions.deck_side]), regions.water, heights.on_ground, walk)
@@ -138,7 +157,9 @@ def build_ground() -> str:
     urban |= fixtures.amenities([item for file in (FURNITURE_FILE, STATUE_FILE) for item in osm.tagged(json.loads((RAW_DIR / file).read_text(encoding="utf-8")))], roads, data, circuit, site)
     write_places(OUT_DIR / "urban.json", urban | greenery(surfaces, layers, grove, circuit, heights, walk))
     (OUT_DIR / "bridge.json").write_text(json.dumps(bridge_frame(heights, level)), encoding="utf-8")
-    write_circuit(circuit, regions, heights, level)
+    write_circuit(circuit, traffic.driving_line(data, circuit, CIRCUIT_STEP_M), surface(regions, heights, heights.on_ground), level)
+    net = traffic.network(data, document, circuit, shapely.ops.substring(circuit, *QUIET_M).buffer(12.0))
+    LOG.info(write_traffic(net, roads, spots, regions, circuit, urban, heights, walk))
     return f"suelo: {count} mallas, puentes: {[b.name for b in bridges]}, circuito: {circuit.length:.0f} m, árboles: {sum(map(len, grove.values()))} de {planted}"
 
 

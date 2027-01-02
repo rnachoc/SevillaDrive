@@ -51,3 +51,7 @@ Art/coche/
 Tools/blender/car/local.py
 SevillaDrive/Content/Cars/Local/
 Art/calle/
+
+# Personajes: herramienta y paquetes CC0 de MakeHuman, y lo que genera Tools/blender/build_people.py
+Art/mpfb/
+Art/gente/

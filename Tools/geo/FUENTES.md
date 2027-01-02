@@ -18,6 +18,17 @@ Los originales están en `data/raw/`, fuera de Git. `data/raw/manifest.json` gua
 
 La 3.ª cobertura LiDAR del CNIG, más densa, está detrás de un CAPTCHA y no se ha descargado.
 
+## Personajes (28-12-2026)
+
+| Archivo | URL | SHA-256 |
+|---|---|---|
+| `add-on-mpfb-v2.0.18.zip` | https://extensions.blender.org/add-ons/mpfb/ | `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`, igual que la publicada |
+| `makehuman_system_assets_cc0.zip` | https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip | `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107` |
+| `shirts01_cc0.zip` | https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip | `a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3` |
+| `pants01_cc0.zip` | https://files.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip | `e4e0ec60db34f279be291a83cfd7b342a7c5cf09bb7676682a5f39f4f6ac4ad9` |
+
+Se instalan en `Art/mpfb/`, fuera de Git, con `Tools/blender/setup_people.ps1`.
+
 ## Uso
 
 | Resultado | Fuentes |

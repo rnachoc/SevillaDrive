@@ -20,8 +20,21 @@ def _pole(height: float, radius: float) -> list[Solid]:
     return [column([(radius, -0.1), (radius, height), (radius * 0.6, height + 0.02), (0.0, height + 0.025)], segments=16), column([(radius * 2.4, 0.0), (radius * 2.4, 0.015), (radius * 1.2, 0.03)], segments=16)]
 
 
+UNLIT = ("LuzApagadaRoja", "LuzApagadaAmbar", "LuzApagadaVerde")
+
+
+def head_lenses(x: float, z: float, size: float, y: float) -> list[list[float]]:
+    """Centro y radio de las lentes roja, ámbar y verde de una cabeza, por delante de las apagadas."""
+    step = size * 1.28
+    return [[x, y - 0.008, z + step * (2.5 - k), size * 0.46] for k in range(3)]
+
+
+def _lens(color: str) -> Callable[[], list[Part]]:
+    return lambda: [part("Lente", color, _disc(1.0, (0.0, 0.0), (-0.002, 0.002)))]
+
+
 def _head(z: float, colors: tuple[str, ...], size: float, y: float) -> list[Part]:
-    """Cabeza de semáforo con viseras; solo luce la última lente."""
+    """Cabeza de semáforo con viseras y las lentes apagadas: la encendida la pone el juego."""
     step = size * 1.28
     tall = step * len(colors)
     parts = [part("Caja", "Chasis", block((-size * 0.68, size * 0.68), (y, y + 0.17), (z, z + tall), 0.02))]
@@ -39,7 +52,7 @@ def _head(z: float, colors: tuple[str, ...], size: float, y: float) -> list[Part
 def traffic_light() -> list[Part]:
     """Semáforo de báculo bajo, con tres luces a 2,3 m y el de peatones al costado."""
     parts = [part("Poste", "Galvanizado", *_pole(3.35, 0.05), block((-0.03, 0.03), (-0.10, 0.0), (2.55, 2.60), 0.004), block((-0.03, 0.03), (-0.10, 0.0), (3.05, 3.10), 0.004))]
-    parts += _head(2.35, ("LuzApagadaRoja", "LuzApagadaAmbar", "LuzVerde"), 0.21, -0.25)
+    parts += _head(2.35, UNLIT, 0.21, -0.25)
     return parts
 
 
@@ -144,4 +157,5 @@ def guard_rail() -> list[Part]:
 PIECES: dict[str, Callable[[], list[Part]]] = {
     "Semaforo": traffic_light, "Papelera": bin_, "SenalPaso": crossing_sign, "SenalAparcar": parking_sign, "SenalVelocidad": speed_sign, "TapaRedonda": manhole, "Arqueta": hatch,
     "Imbornal": drain, "Alcorque": tree_pit, "Noray": mooring, "Buzon": mail_box, "BarandillaPaseo": guard_rail,
+    "LenteRoja": _lens("LuzRoja"), "LenteAmbar": _lens("LuzAmbar"), "LenteVerde": _lens("LuzVerde"),
 }
