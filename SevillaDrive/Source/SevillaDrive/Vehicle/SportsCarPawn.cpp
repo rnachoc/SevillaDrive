@@ -1,4 +1,5 @@
 #include "Vehicle/SportsCarPawn.h"
+#include "Vehicle/CarAudioComponent.h"
 #include "SevillaDrive.h"
 #include "Vehicle/SportsCarMovementComponent.h"
 #include "Camera/CameraComponent.h"
@@ -42,6 +43,7 @@ namespace
 ASportsCarPawn::ASportsCarPawn(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<USportsCarMovementComponent>(VehicleMovementComponentName))
 {
+	CreateDefaultSubobject<UCarAudioComponent>(TEXT("Sonido"));
 	PrimaryActorTick.bCanEverTick = true;
 
 	GetMesh()->SetSimulatePhysics(true);

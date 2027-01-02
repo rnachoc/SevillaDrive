@@ -7,9 +7,9 @@
 #include "TrafficSystem.generated.h"
 
 class UBoxComponent;
+class UCityAudioComponent;
 class UCrowdComponent;
 class UInstancedStaticMeshComponent;
-class USoundBase;
 class UStaticMesh;
 
 /** Un tipo de vehículo de tráfico. Medidas en centímetros. */
@@ -114,8 +114,8 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMesh>> LensMeshes;
 
-	UPROPERTY()
-	TObjectPtr<USoundBase> Horn;
+	UPROPERTY(VisibleAnywhere, Category = "Sonido")
+	TObjectPtr<UCityAudioComponent> Audio;
 
 	UPROPERTY(VisibleAnywhere, Category = "Peatones")
 	TObjectPtr<UCrowdComponent> Crowd;
@@ -143,7 +143,8 @@ private:
 	void Wreck(int32 CarIndex, const FTransform& Pose);
 	void UpdateWrecks(const APawn* Player, float DeltaTime);
 	void UpdateSignals();
-	void SoundHorns(const APawn* Player);
+	/** Motores de los coches cercanos y cláxones de los que esperan detrás del jugador. */
+	void UpdateSound(const APawn* Player);
 	void Report();
 
 	FTrafficSimulation Simulation;

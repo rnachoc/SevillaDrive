@@ -7,6 +7,7 @@
 class ATrafficSystem;
 class UAnimSequence;
 class USkeletalMesh;
+class USoundBase;
 class UStaticMesh;
 
 /** Rellena el actor de tráfico del mapa. Lo llama Tools/unreal/build_sevilla.py. */
@@ -27,6 +28,9 @@ public:
 	/** Speeds: cm/s a los que avanzan la animación de andar y la de correr. */
 	UFUNCTION(BlueprintCallable, Category = "Sevilla")
 	static void AddPersonModel(ATrafficSystem* System, USkeletalMesh* Mesh, UAnimSequence* Walk, UAnimSequence* Run, UAnimSequence* Idle, float WalkSpeed, float RunSpeed);
+
+	UFUNCTION(BlueprintCallable, Category = "Sevilla")
+	static void SetCitySounds(ATrafficSystem* System, USoundBase* Background, USoundBase* Motor, USoundBase* Horn);
 
 	UFUNCTION(BlueprintCallable, Category = "Sevilla")
 	static void AddSignalHead(ATrafficSystem* System, const FTransform& Transform, int32 Color, int32 Controller, int32 Phase);

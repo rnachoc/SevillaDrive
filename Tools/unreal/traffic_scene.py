@@ -4,6 +4,7 @@ import os
 
 import unreal
 
+from audio_scene import place_sounds
 from build_test_track import Track
 from import_car import to_unreal
 from people_scene import place_people
@@ -64,6 +65,7 @@ def place_traffic(track: Track, kit: dict, meshes: dict) -> None:
     for name, size in kit["vehicles"].items():
         builder.add_traffic_model(actor, meshes[name], meshes[size["wheel_mesh"]], [size[key] for key in SIZES], size["weight"], name == "Autobus", name == "CocheTaxi")
     place_people(actor)
+    place_sounds(actor)
     builder.set_signal_lenses(actor, [meshes[f"Lente{color}"] for color in ("Roja", "Ambar", "Verde")])
     urban = read("urban.json")
     for piece, index, controller, phase in read("traffic.json")["posts"]:

@@ -3,6 +3,8 @@
 #include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Sound/SoundBase.h"
+#include "Traffic/CityAudioComponent.h"
 #include "Traffic/CrowdComponent.h"
 #include "Traffic/TrafficSystem.h"
 
@@ -37,6 +39,16 @@ void USevillaTrafficBuilder::AddPersonModel(ATrafficSystem* System, USkeletalMes
 		return;
 	}
 	System->Crowd->Models.Add({Mesh, Walk, Run, Idle, WalkSpeed, RunSpeed});
+}
+
+void USevillaTrafficBuilder::SetCitySounds(ATrafficSystem* System, USoundBase* Background, USoundBase* Motor, USoundBase* Horn)
+{
+	if (System)
+	{
+		System->Audio->Background = Background;
+		System->Audio->Motor = Motor;
+		System->Audio->Horn = Horn;
+	}
 }
 
 void USevillaTrafficBuilder::AddSignalHead(ATrafficSystem* System, const FTransform& Transform, int32 Color, int32 Controller, int32 Phase)

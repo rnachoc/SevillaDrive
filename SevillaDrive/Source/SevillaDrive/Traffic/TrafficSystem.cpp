@@ -1,4 +1,5 @@
 #include "Traffic/TrafficSystem.h"
+#include "Traffic/CityAudioComponent.h"
 #include "Traffic/CrowdComponent.h"
 #include "Traffic/TrafficMath.h"
 #include "SevillaDrive.h"
@@ -68,6 +69,7 @@ ATrafficSystem::ATrafficSystem()
 	PrimaryActorTick.TickGroup = TG_PrePhysics;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
 	Crowd = CreateDefaultSubobject<UCrowdComponent>(TEXT("Peatones"));
+	Audio = CreateDefaultSubobject<UCityAudioComponent>(TEXT("Sonido"));
 }
 
 void ATrafficSystem::BeginPlay()
@@ -92,6 +94,7 @@ void ATrafficSystem::BeginPlay()
 	CreateSignals();
 	CreateBlockers();
 	CreateWrecks();
+	Audio->Start();
 	Crowd->Start(Network, Player ? Player->GetActorLocation() : Network.Lanes[0].Path.At(0.0f));
 }
 
@@ -222,7 +225,7 @@ void ATrafficSystem::Tick(float DeltaTime)
 	Crowd->Step(Step, Simulation, Obstacles, Player ? Player->GetActorLocation() : FVector::ZeroVector, [this](const FVector& Spot) { return IsSeen(Spot); });
 	Holds.Reset();
 	Holds.Append(Crowd->GetHolds());
-	SoundHorns(Player);
+	UpdateSound(Player);
 	Report();
 }
 
@@ -506,21 +509,40 @@ void ATrafficSystem::UpdateSignals()
 	}
 }
 
-void ATrafficSystem::SoundHorns(const APawn* Player)
+void ATrafficSystem::UpdateSound(const APawn* Player)
 {
-	if (!Player || !Horn || Simulation.GetTime() < NextHorn)
+	if (!Player)
 	{
 		return;
 	}
+	TArray<TPair<double, FHeardCar>> Close;
+	const bool bMayHonk = Simulation.GetTime() >= NextHorn;
 	for (const FTrafficCar& Car : Simulation.GetCars())
 	{
-		if (Car.IsActive() && Car.Blocked > 4.0f && FVector::Dist2D(Simulation.PointBehind(Car, 0.0f), Player->GetActorLocation()) < BlockerReachCm)
+		if (!Car.IsActive())
 		{
-			UGameplayStatics::PlaySoundAtLocation(this, Horn, Simulation.PointBehind(Car, 0.0f));
+			continue;
+		}
+		const FVector Spot = Simulation.PointBehind(Car, 0.0f);
+		const double Away = FVector::Dist2D(Spot, Player->GetActorLocation());
+		if (Away >= BlockerReachCm)
+		{
+			continue;
+		}
+		Close.Emplace(Away, FHeardCar{Spot, Car.Speed});
+		if (bMayHonk && Car.Blocked > 4.0f && Simulation.GetTime() >= NextHorn)
+		{
+			Audio->Honk(Spot);
 			NextHorn = Simulation.GetTime() + 6.0;
-			return;
 		}
 	}
+	Close.Sort([](const TPair<double, FHeardCar>& A, const TPair<double, FHeardCar>& B) { return A.Key < B.Key; });
+	TArray<FHeardCar> Heard;
+	for (int32 Index = 0; Index < FMath::Min(Close.Num(), UCityAudioComponent::Voices); ++Index)
+	{
+		Heard.Add(Close[Index].Value);
+	}
+	Audio->Update(Heard);
 }
 
 void ATrafficSystem::Report()

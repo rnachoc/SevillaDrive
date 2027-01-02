@@ -67,6 +67,10 @@ Descargados el 28-12-2026 de [MakeHuman Community](https://static.makehumancommu
 
 Los ocho peatones son personajes genéricos generados con parámetros: no retratan a nadie.
 
+## Sonidos
+
+Todos propios: `Tools/audio/synth.py` los calcula desde cero (armónicos y ruido filtrado), sin grabaciones ni bibliotecas de sonidos. Motor en cinco regímenes, rodadura, derrape, viento, coches del tráfico, claxon y fondo de ciudad con vencejos.
+
 ## Tipografías de los rótulos
 
 Descargadas el 27-12-2026 de [Google Fonts](https://github.com/google/fonts/tree/main/ofl), licencia [SIL Open Font License 1.1](https://openfontlicense.org). Están en `Art/fuentes/` con su licencia al lado. Blender las convierte en geometría: el juego no lleva las fuentes.
